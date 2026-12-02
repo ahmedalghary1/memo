@@ -95,11 +95,12 @@ document.querySelectorAll('[data-formset]').forEach(section=>{
     const syncBuilder=()=>{const selected=sizes.filter(input=>input.checked);summary.textContent=selected.length?selected.map(input=>input.dataset.name).join('، '):'اختر المقاسات';sizePicker.classList.toggle('is-disabled',!color.value);if(!color.value)sizePicker.removeAttribute('open')};
     color.addEventListener('change',syncBuilder);sizes.forEach(input=>input.addEventListener('change',syncBuilder));syncBuilder();
     sizePicker.addEventListener('click',event=>{if(!color.value){event.preventDefault();message.textContent='اختر اللون أولًا لعرض قائمة المقاسات.';color.focus()}});
-    builder.querySelector('[data-build-variants]').addEventListener('click',()=>{
-      const selected=sizes.filter(input=>input.checked);if(!color.value){message.textContent='اختر اللون أولًا.';color.focus();return}if(!selected.length){message.textContent='اختر مقاسًا واحدًا على الأقل.';sizePicker.open=true;return}
+    builder.querySelectorAll('[data-build-variants]').forEach(button=>button.addEventListener('click',()=>{
+      const selected=button.dataset.buildVariants==='all'?sizes:sizes.filter(input=>input.checked);
+      if(!color.value){message.textContent='اختر اللون أولًا.';color.focus();return}if(!selected.length){message.textContent='اختر مقاسًا واحدًا على الأقل.';sizePicker.open=true;return}
       const existing=new Set([...rows.querySelectorAll('.editor-row:not(.is-deleted)')].map(row=>`${row.querySelector('[name$="-color"]')?.value}|${row.querySelector('[name$="-size"]')?.value}`));let added=0;
       selected.forEach(size=>{const key=`${color.value}|${size.value}`;if(existing.has(key))return;addForm({color:color.value,size:size.value,stock_quantity:Math.max(0,Number(stock.value)||0),is_active:true,low_stock_threshold:3});existing.add(key);added++});
       message.textContent=added?`تمت إضافة ${added} من المقاسات للون ${color.selectedOptions[0].dataset.name}.`:'كل المقاسات المختارة مضافة بالفعل.';sizes.forEach(input=>input.checked=false);sizePicker.removeAttribute('open');syncBuilder();rows.lastElementChild?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
-    });
+    }));
   }
 });

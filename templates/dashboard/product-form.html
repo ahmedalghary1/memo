@@ -23,8 +23,11 @@
           <div>{% for size in available_sizes %}<label><input type="checkbox" value="{{ size.pk }}" data-name="{{ size.name }}" data-builder-size><span>{{ size.name }}</span></label>{% empty %}<p>أضف المقاسات من قسم المقاسات أولًا.</p>{% endfor %}</div>
         </details>
         <label><span>الكمية لكل مقاس</span><input class="dash-input" type="number" min="0" value="1" inputmode="numeric" data-builder-stock></label>
-        <button class="dash-btn variant-builder__submit" type="button" data-build-variants>إضافة المقاسات المختارة</button>
-        <p class="variant-builder__message" data-builder-message aria-live="polite">اختر لونًا ثم افتح قائمة المقاسات وحدد المتاح منه.</p>
+        <div>
+          <button class="dash-btn variant-builder__submit" type="button" data-build-variants="all" {% if not available_sizes %}disabled{% endif %}>إضافة اللون بكل المقاسات</button>
+          <button class="editor-add" type="button" data-build-variants="selected">إضافة المقاسات المختارة</button>
+        </div>
+        <p class="variant-builder__message" data-builder-message aria-live="polite">اختر اللون والكمية لكل مقاس، ثم أضف كل المقاسات أو حدّد بعضها من القائمة.</p>
       </div>
       <div class="editor-rows" data-form-rows>{% for variant_form in variant_formset %}<div class="editor-row{% if variant_form.instance.pk %} is-saved{% endif %}">{% for hidden in variant_form.hidden_fields %}{{ hidden }}{% endfor %}<div class="editor-row__fields">{% for field in variant_form.visible_fields %}{% if field.name != 'DELETE' %}<label><span>{{ field.label }}</span>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>{% endif %}{% endfor %}</div><label class="editor-delete">{{ variant_form.DELETE }} <span>حذف هذا الخيار</span></label></div>{% endfor %}</div>
       <template data-empty-form><div class="editor-row"><div class="editor-row__fields">{% for field in variant_formset.empty_form.visible_fields %}{% if field.name != 'DELETE' %}<label><span>{{ field.label }}</span>{{ field }}</label>{% endif %}{% endfor %}</div><label class="editor-delete">{{ variant_formset.empty_form.DELETE }} <span>حذف هذا الخيار</span></label></div></template>
