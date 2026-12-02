@@ -2,7 +2,7 @@
 {% block title %}{{ title }} — لوحة MEMO{% endblock %}
 {% block content %}
 <div class="dash-page product-editor">
-  <div class="dash-title"><div><p>{{ label }}</p><h1>{{ title }}</h1></div><div class="dash-title-actions">{% if object %}<a href="{{ object.get_absolute_url }}" target="_blank" rel="noopener">معاينة المنتج ↗</a>{% endif %}<a href="{% url 'dashboard:products' %}">العودة للمنتجات</a></div></div>
+  <div class="dash-title"><div><p>{{ label }}</p><h1>{{ title }}</h1></div><div class="dash-title-actions">{% if object.status == 'active' %}<a href="{{ object.get_absolute_url }}" target="_blank" rel="noopener">معاينة المنتج ↗</a>{% endif %}<a href="{% url 'dashboard:products' %}">العودة للمنتجات</a></div></div>
   <form method="post" enctype="multipart/form-data" novalidate data-product-editor>
     {% csrf_token %}
     <section class="dash-panel editor-section">
@@ -15,6 +15,7 @@
     <section class="dash-panel editor-section" data-formset="variants">
       <header><div><span class="editor-step">02</span><h2>الألوان والمقاسات والمخزون</h2><p>اختر اللون ثم حدد كل المقاسات المتاحة له دفعة واحدة.</p></div><button class="editor-add" type="button" data-add-form>+ إضافة خيار يدويًا</button></header>
       {{ variant_formset.management_form }}{{ variant_formset.non_form_errors }}
+      {% if object.imported_quantity != None %}<p>الكمية الإجمالية في ملف الاستيراد: <strong>{{ object.imported_quantity }}</strong>. أدخل الكمية المتاحة لكل لون ومقاس أدناه.</p>{% endif %}
       <div class="variant-builder" data-variant-builder>
         <label><span>اللون</span><select class="dash-input" data-builder-color><option value="">اختر اللون أولًا</option>{% for color in available_colors %}<option value="{{ color.pk }}" data-name="{{ color.name }}">{{ color.name }}</option>{% endfor %}</select></label>
         <details class="variant-size-picker" data-size-picker>

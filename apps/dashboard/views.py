@@ -7,7 +7,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, F, Q, Sum
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 from django.core.paginator import Paginator
 from django.http import HttpResponse
 import csv
+from .product_excel import export_products, import_products
 
 from apps.catalog.models import Category, Collection, Color, InventoryMovement, Product, ProductImage, ProductVariant, Size
 from apps.marketing.models import NewsletterSubscriber
@@ -200,6 +201,28 @@ def product_form(request, pk=None):
         "color_images_form": color_images,
         "available_colors": Color.objects.all(), "available_sizes": Size.objects.all(),
     })
+
+
+@staff_required
+@require_POST
+def products_import(request):
+    try:
+        created, skipped = import_products(request.FILES.get("workbook"))
+    except ValueError as exc:
+        messages.error(request, str(exc))
+    except IntegrityError:
+        messages.error(request, "تعارضت البيانات مع تعديل آخر. أعد رفع الملف.")
+    else:
+        messages.success(request, f"تم استيراد {created} منتج كمسودة وتخطي {skipped} كود موجود.")
+    return redirect("dashboard:products")
+
+
+@staff_required
+def products_export_excel(request):
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    response["Content-Disposition"] = 'attachment; filename="memo-products.xlsx"'
+    export_products(response)
+    return response
 
 
 @staff_required

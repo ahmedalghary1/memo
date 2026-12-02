@@ -152,6 +152,7 @@ class Product(TimeStamped):
     name_ar = models.CharField(max_length=180, blank=True, verbose_name="الاسم بالعربية")
     slug = models.SlugField(unique=True, allow_unicode=True)
     base_sku = models.CharField(max_length=60, unique=True)
+    imported_quantity = models.PositiveIntegerField(null=True, blank=True, verbose_name="الكمية الإجمالية في ملف الاستيراد")
     short_description = models.CharField(max_length=260, blank=True)
     short_description_ar = models.CharField(max_length=260, blank=True, verbose_name="الوصف المختصر بالعربية")
     description = models.TextField(blank=True)
