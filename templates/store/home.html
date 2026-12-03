@@ -1,8 +1,8 @@
 {% extends 'base/base.html' %}{% load ui_tags %}{% load static %}{% block body_class %}home reference-home{% endblock %}
 {% block head %}
-  <link rel="stylesheet" href="{% static 'css/home-offers.css' %}">
-  <link rel="stylesheet" href="{% static 'css/home-categories.css' %}?v=memo-identity-1">
-  <link rel="stylesheet" href="{% static 'css/home-hero.css' %}?v=announcement-flow-1">
+  <link rel="stylesheet" href="{% static 'css/home-offers.css' %}?v=home-rails-1">
+  <link rel="stylesheet" href="{% static 'css/home-categories.css' %}?v=home-rails-1">
+  <link rel="stylesheet" href="{% static 'css/home-hero.css' %}?v=home-rails-1">
 {% endblock %}
 {% block content %}
 {% include 'components/shop-hero.html' %}
@@ -28,5 +28,5 @@
   <script src="{% static 'vendor/ScrollTrigger.min.js' %}" defer></script>
 {% endblock %}
 {% block scripts %}
-  <script type="module" src="{% static 'js/home-categories.js' %}"></script>
+  <script type="module" src="{% static 'js/home-categories.js' %}?v=home-rails-1"></script>
 {% endblock %}

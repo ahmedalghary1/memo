@@ -120,3 +120,13 @@ body .error-page .btn.btn--light:hover { color: var(--color-secondary); backgrou
 .toast-region .toast { display: flex; align-items: center; gap: .75rem; }
 .toast button { flex: none; margin-inline-start: auto; min-width: 2.75rem; min-height: 2.75rem; background: transparent; color: inherit; border: 0; font-size: 1.35rem; cursor: pointer; }
 .service-strip strong a { text-decoration: underline; text-underline-offset: .25em; }
+
+.product-card [data-card-color-label]:not(:empty) {
+  display: block;
+  margin-block-start: .3rem;
+  color: var(--color-text-secondary);
+  font-size: .8rem;
+}
+@media (hover: hover) {
+  .product-card:hover .product-card__media:not(:hover) .product-card__secondary { opacity: 0; }
+}

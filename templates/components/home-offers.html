@@ -1,10 +1,16 @@
 <section class="home-offers shell" aria-labelledby="home-offers-title">
   <div class="section-title"><h2 id="home-offers-title">{% if request.LANGUAGE_CODE == 'ar' %}العروض{% else %}Offers{% endif %}</h2></div>
-  <div class="home-offers__grid">
+  <div class="home-offers__grid" id="home-offer-list">
     {% for banner in offer_banners %}
       {% include 'components/offer-card.html' with product=banner.product title=banner.display_title %}
     {% empty %}
       {% include 'components/offer-card.html' with product=automatic_offer title=automatic_offer.display_name %}
     {% endfor %}
   </div>
+  {% if offer_banners|length > 1 %}
+  <div class="category-showcase__controls" hidden>
+    <button type="button" aria-controls="home-offer-list" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}العرض السابق{% else %}Previous offer{% endif %}"><span aria-hidden="true">←</span></button>
+    <button type="button" aria-controls="home-offer-list" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}العرض التالي{% else %}Next offer{% endif %}"><span aria-hidden="true">→</span></button>
+  </div>
+  {% endif %}
 </section>

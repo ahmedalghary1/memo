@@ -139,13 +139,17 @@ qsa('.product-card').forEach(card=>{
   const secondary = qs('.product-card__secondary', card);
   const swatches = qsa('[data-card-swatch]', card);
   const links = qsa('[data-card-link]', card);
-  function selectColor(swatch) {
+  function selectColor(swatch, animate = false) {
     const {color, image: primaryUrl, alt, hoverImage} = swatch.dataset;
     for (const button of swatches) {
       button.classList.toggle('is-active', button === swatch);
       button.setAttribute('aria-pressed', String(button === swatch));
     }
+    qs('[data-card-color-label]',card).textContent = swatch.dataset.label;
     if (image && primaryUrl) {
+      if (animate && image.getAttribute('src') !== primaryUrl && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        image.animate([{opacity: .65}, {opacity: 1}], {duration: 180, easing: 'ease-out'});
+      }
       image.src = primaryUrl;
       image.alt = alt || '';
     }
@@ -161,7 +165,7 @@ qsa('.product-card').forEach(card=>{
     }
   }
   for (const swatch of swatches) {
-    swatch.addEventListener('click', () => selectColor(swatch));
+    swatch.addEventListener('click', () => selectColor(swatch, true));
   }
   const initial = swatches.find(button => button.hasAttribute('data-filter-match'))
     || swatches.find(button => button.dataset.image === image?.getAttribute('src'))

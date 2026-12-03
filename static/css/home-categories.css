@@ -120,3 +120,16 @@
   .category-portrait__frame { transition: transform .24s ease, border-color .24s ease; }
   .category-portrait:hover .category-portrait__frame { transform: translateY(-3px); }
 }
+
+.category-showcase__track.is-centered {
+  padding-inline: calc((100% - var(--card-width)) / 2);
+  scroll-padding-inline: 0;
+  justify-content: flex-start;
+}
+.is-centered > li { scroll-snap-align: center; }
+.is-centered .category-portrait__frame { transform: scale(.94); }
+.is-centered .is-nearest .category-portrait__frame {
+  transform: scale(1);
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}

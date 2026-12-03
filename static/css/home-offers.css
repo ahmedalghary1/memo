@@ -1,5 +1,17 @@
 .home-offers .section-title { margin-block-end: var(--space-heading); }
-.home-offers__grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,30rem),1fr)); gap: var(--space-item); }
+.home-offers__grid {
+  display: flex;
+  gap: var(--space-item);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+.home-offers__grid > a { flex: 0 0 100%; scroll-snap-align: start; }
+.home-offers__grid > a:not(:only-child) { flex-basis: 92%; }
+.home-offers__grid > a:focus-visible { outline-offset: -4px; }
+.home-offers button:disabled { opacity: .4; }
+[dir="rtl"] .home-offers button span { transform: scaleX(-1); }
 .home-offers .offer-card {
   display: grid; grid-template-columns: 1fr 1fr; min-width: 0; overflow: hidden;
   background: var(--color-secondary); color: var(--color-text-inverse); text-decoration: none;
