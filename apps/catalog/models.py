@@ -248,7 +248,10 @@ class Product(TimeStamped):
             seen.add(variant.color_id)
             color_images = [image for image in images if image.color_id == variant.color_id]
             image = next((item for item in color_images if item.is_primary), color_images[0] if color_images else fallback)
-            options.append({"color": variant.color, "image": image})
+            hover_image = next((item for item in color_images if item != image), None)
+            if not color_images:
+                hover_image = next((item for item in images if item != image and not item.color_id), None)
+            options.append({"color": variant.color, "image": image, "hover_image": hover_image})
         return options
     @property
     def in_stock(self):

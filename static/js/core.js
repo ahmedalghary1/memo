@@ -127,13 +127,38 @@ function update(){
 }
 
 qsa('.product-card').forEach(card=>{
-  const image=qs('[data-card-image]',card),swatches=qsa('[data-card-swatch]',card),links=qsa('[data-card-link]',card);
-  swatches.forEach((swatch,index)=>swatch.addEventListener('click',()=>{
-    swatches.forEach(item=>item.classList.remove('is-active'));swatch.classList.add('is-active');
-    if(image&&swatch.dataset.image){image.classList.add('is-changing');const preload=new Image();preload.onload=()=>{image.src=swatch.dataset.image;image.alt=swatch.dataset.alt||'';requestAnimationFrame(()=>image.classList.remove('is-changing'))};preload.src=swatch.dataset.image}
-    links.forEach(link=>{const url=new URL(link.href,location.href);url.searchParams.set('color',swatch.dataset.color);link.href=url});
-  }));
-  swatches[0]?.classList.add('is-active');
+  const image = qs('[data-card-image]', card);
+  const secondary = qs('.product-card__secondary', card);
+  const swatches = qsa('[data-card-swatch]', card);
+  const links = qsa('[data-card-link]', card);
+  function selectColor(swatch) {
+    const {color, image: primaryUrl, alt, hoverImage} = swatch.dataset;
+    for (const button of swatches) {
+      button.classList.toggle('is-active', button === swatch);
+      button.setAttribute('aria-pressed', String(button === swatch));
+    }
+    if (image && primaryUrl) {
+      image.src = primaryUrl;
+      image.alt = alt || '';
+    }
+    if (secondary) {
+      if (hoverImage) secondary.src = hoverImage;
+      else secondary.removeAttribute('src');
+      secondary.hidden = !hoverImage;
+    }
+    for (const link of links) {
+      const url = new URL(link.href);
+      url.searchParams.set('color', color);
+      link.href = url;
+    }
+  }
+  for (const swatch of swatches) {
+    swatch.addEventListener('click', () => selectColor(swatch));
+  }
+  const initial = swatches.find(button => button.hasAttribute('data-filter-match'))
+    || swatches.find(button => button.dataset.image === image?.getAttribute('src'))
+    || swatches[0];
+  if (initial) selectColor(initial);
 });
 
 qsa('.toast').forEach(t=>setTimeout(()=>t.remove(),4500));
