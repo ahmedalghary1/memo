@@ -106,6 +106,21 @@ class CategoryHierarchyTests(TestCase):
         self.assertContains(response, f'"id":{variant.pk}')
         self.assertNotContains(response, "اختر اللون والمقاس لمعرفة التوفر")
 
+    def test_product_detail_swatch_image_and_plain_color(self):
+        from .models import Color
+
+        two_tone = Color.objects.create(
+            name="White and navy", slug="white-navy", hex_code="#142644",
+            swatch_image="swatches/white-navy.png",
+        )
+        plain = Color.objects.create(name="Sand", slug="sand", hex_code="#D2B48C")
+        for color in (two_tone, plain):
+            ProductVariant.objects.create(product=self.product, color=color, stock_quantity=2)
+
+        response = self.client.get(self.product.get_absolute_url())
+        self.assertContains(response, f"--swatch-image:url('{two_tone.swatch_image.url}')", count=2)
+        self.assertContains(response, f'style="--swatch:{plain.hex_code}"', count=2)
+
     def test_filters_match_one_available_variant(self):
         from .models import Color, Size
 
