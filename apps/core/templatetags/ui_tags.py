@@ -189,3 +189,9 @@ ARABIC = {
 @register.filter
 def ui_text(value):
     return ARABIC.get(str(value), value) if get_language() == "ar" else value
+
+
+@register.filter
+def plus_shipping(total, shipping):
+    """Preserve fractional pounds when combining monetary values."""
+    return total + shipping

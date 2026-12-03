@@ -1,7 +1,7 @@
 from decimal import Decimal, InvalidOperation
 
 from django.core.paginator import Paginator
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Case, Count, F, FloatField, Prefetch, Q, Value, When
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from .models import Category, Color, Collection, Product, ProductImage, ProductVariant, Size
@@ -16,6 +16,7 @@ def product_list(request, slug=None):
             is_active=True,
         ).values_list("pk", flat=True)
         products = products.filter(category_id__in=category_ids)
+    catalog_variants = ProductVariant.objects.filter(product__in=products, is_active=True)
     size = request.GET.getlist("size")
     color = request.GET.getlist("color")
     variant_filters = {}
@@ -34,8 +35,14 @@ def product_list(request, slug=None):
             continue
         if price.is_finite() and price >= 0:
             products = products.filter(**{lookup: price})
-    order = {"price_asc": "price", "price_desc": "-price", "new": "-created_at", "discount": "compare_at_price"}.get(request.GET.get("sort"), "-created_at")
-    products = products.distinct().order_by(order)
+    order = {"price_asc": "price", "price_desc": "-price", "new": "-created_at", "discount": "-saving_ratio"}.get(request.GET.get("sort"), "-created_at")
+    if order == "-saving_ratio":
+        products = products.annotate(saving_ratio=Case(
+            When(compare_at_price__gt=F("price"),
+                 then=1.0 - 1.0 * F("price") / F("compare_at_price")),
+            default=Value(0.0), output_field=FloatField(),
+        ))
+    products = products.distinct().order_by(order, "pk")
     page = Paginator(products, 12).get_page(request.GET.get("page"))
     categories = list(Category.objects.filter(is_active=True).select_related("parent", "parent__parent"))
     children = {}
@@ -56,7 +63,7 @@ def product_list(request, slug=None):
     category_roots = children.get(None, [])
     category_children = children.get(category.pk, []) if category else children.get(None, [])
     category_theme = category.resolved_visual_theme if category else "default"
-    return render(request, "store/collection.html", {"page_obj": page, "category": category, "category_children": category_children, "category_roots": category_roots, "sizes": Size.objects.all(), "colors": Color.objects.all(), "all_categories": all_categories, "selected_sizes": size, "selected_colors": color, "selected_size_objects": Size.objects.filter(slug__in=size), "selected_color_objects": Color.objects.filter(slug__in=color), "active_filter_count": len(size)+len(color)+bool(request.GET.get("available"))+bool(request.GET.get("price_min"))+bool(request.GET.get("price_max")), "category_theme": category_theme, "is_kids": category_theme == "kids"})
+    return render(request, "store/collection.html", {"page_obj": page, "category": category, "category_children": category_children, "category_roots": category_roots, "sizes": Size.objects.filter(pk__in=catalog_variants.values("size_id")), "colors": Color.objects.filter(pk__in=catalog_variants.values("color_id")), "all_categories": all_categories, "selected_sizes": size, "selected_colors": color, "selected_size_objects": Size.objects.filter(slug__in=size), "selected_color_objects": Color.objects.filter(slug__in=color), "active_filter_count": len(size)+len(color)+bool(request.GET.get("available"))+bool(request.GET.get("price_min"))+bool(request.GET.get("price_max")), "category_theme": category_theme, "is_kids": category_theme == "kids"})
 
 def collections_list(request):
     now = timezone.now()

@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101518">
+  <meta name="theme-color" content="#141414">
   <script>try{document.documentElement.dataset.dashboardTheme=localStorage.getItem('memo-dashboard-theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.dashboardTheme='dark'}</script>
   <title>دخول فريق العمل — MEMO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
-  <link rel="stylesheet" href="{% static 'css/dashboard-polish.css' %}?v=20261001-1">
-  <link rel="stylesheet" href="{% static 'css/dashboard-theme.css' %}?v=20261014-1">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=memo-spacing-1">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/dashboard-polish.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/dashboard-theme.css' %}?v=memo-spacing-1">
 </head>
 <body class="dashboard-login">
   <button class="dash-theme-toggle dash-login-theme" type="button" data-dashboard-theme-toggle aria-label="التبديل إلى الوضع الفاتح"><span class="dash-theme-toggle__icon" aria-hidden="true"></span><span data-dashboard-theme-label>الوضع الفاتح</span></button>
@@ -29,6 +30,6 @@
     </form>
     <a class="dashboard-login-back" href="{% url 'core:home' %}">العودة إلى المتجر</a>
   </main>
-  <script src="{% static 'js/dashboard.js' %}?v=20261014-1" defer></script>
+  <script src="{% static 'js/dashboard.js' %}?v=memo-identity-1" defer></script>
 </body>
 </html>

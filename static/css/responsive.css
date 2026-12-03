@@ -20,7 +20,7 @@ input, select, textarea { max-width: 100%; }
   pointer-events: none;
 }
 .mobile-menu.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
-.mobile-menu__backdrop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: rgba(5, 6, 7, .72); }
+.mobile-menu__backdrop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: color-mix(in srgb, var(--color-secondary) 72.0%, transparent); }
 .mobile-menu__panel {
   position: absolute;
   inset-block: 0;

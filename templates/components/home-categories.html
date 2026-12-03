@@ -1,0 +1,33 @@
+{% load static %}
+<section class="category-showcase shell" aria-labelledby="category-heading" data-category-showcase>
+  <header class="category-showcase__header">
+    <h2 id="category-heading">{% if request.LANGUAGE_CODE == 'ar' %}تسوّق حسب الفئة{% else %}Shop by category{% endif %}</h2>
+    <a href="{% url 'catalog:list' %}">{% if request.LANGUAGE_CODE == 'ar' %}عرض الكل{% else %}View all{% endif %}</a>
+  </header>
+  <ul class="category-showcase__track" id="home-category-list" data-category-track>
+    {% for category in categories %}
+      {% static category.home_cover as default_cover %}
+      <li>
+        <a class="category-portrait" href="{{ category.get_absolute_url }}">
+          <span class="category-portrait__frame">
+            <img src="{% if category.image %}{{ category.optimized_image_url }}{% else %}{{ default_cover }}{% endif %}"
+                 {% if category.image %}onerror="this.onerror=null;this.src='{{ default_cover|escapejs }}'"{% endif %}
+                 alt="" width="480" height="480" loading="lazy" decoding="async">
+          </span>
+          <span class="category-portrait__caption"><strong>{{ category.localized_name }}</strong><span class="category-portrait__arrow" aria-hidden="true">↗</span></span>
+        </a>
+      </li>
+    {% empty %}
+      <li>
+        <a class="category-portrait" href="{% url 'catalog:list' %}">
+          <span class="category-portrait__frame"><img src="{% static 'images/memo-campaign.webp' %}" alt="" width="480" height="480" loading="lazy"></span>
+          <span class="category-portrait__caption"><strong>{% if request.LANGUAGE_CODE == 'ar' %}كل المنتجات{% else %}All pieces{% endif %}</strong><span class="category-portrait__arrow" aria-hidden="true">↗</span></span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+  <div class="category-showcase__controls" hidden>
+    <button type="button" data-step="-1" aria-controls="home-category-list" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}الفئة السابقة{% else %}Previous category{% endif %}"><span aria-hidden="true">←</span></button>
+    <button type="button" data-step="1" aria-controls="home-category-list" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}الفئة التالية{% else %}Next category{% endif %}"><span aria-hidden="true">→</span></button>
+  </div>
+</section>

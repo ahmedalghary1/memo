@@ -11,12 +11,12 @@ html.motion-capable body::after {
   z-index: 2000;
   inset: 0;
   pointer-events: none;
-  background: var(--motion-canvas, var(--memo-ivory, #f5f0e7));
+  background: var(--motion-canvas, var(--memo-ivory, var(--color-surface-muted)));
   animation: memo-canvas-reveal 0.78s cubic-bezier(0.76, 0, 0.24, 1) 0.05s both;
 }
 
 body.dashboard-shell {
-  --motion-canvas: #101518;
+  --motion-canvas: var(--color-secondary);
 }
 
 @keyframes memo-canvas-reveal {
@@ -116,14 +116,14 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 }
 
 .hero-scroll:hover {
-  color: var(--memo-gold, #c9a35c);
+  color: var(--memo-gold, var(--color-accent));
 }
 
 .hero-scroll span {
   display: inline-block;
   width: 1px;
   height: 38px;
-  background: linear-gradient(180deg, var(--memo-gold, #c9a35c), transparent);
+  background: linear-gradient(180deg, var(--memo-gold, var(--color-accent)), transparent);
   animation: memo-scroll-pulse 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
@@ -167,15 +167,15 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
   z-index: 1000;
   backdrop-filter: blur(18px) saturate(180%);
   -webkit-backdrop-filter: blur(18px) saturate(180%);
-  background-color: rgba(10, 10, 10, 0.95) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-  color: var(--memo-ivory, #f5f0e7) !important;
+  background-color: color-mix(in srgb, var(--color-secondary) 95.0%, transparent) !important;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--color-secondary) 40.0%, transparent) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-surface) 10.0%, transparent) !important;
+  color: var(--memo-ivory, var(--color-surface-muted)) !important;
 }
 
 /* Nav links in sticky navbar */
 .site-header.is-sticky .desktop-nav a {
-  color: var(--memo-ivory, #f5f0e7) !important;
+  color: var(--memo-ivory, var(--color-surface-muted)) !important;
   font-weight: 500;
   opacity: 0.94;
   transition: color 0.25s ease, opacity 0.25s ease;
@@ -183,19 +183,19 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 
 .site-header.is-sticky .desktop-nav a:hover,
 .site-header.is-sticky .desktop-nav a[aria-current="page"] {
-  color: var(--memo-gold, #c9a35c) !important;
+  color: var(--memo-gold, var(--color-accent)) !important;
   opacity: 1;
 }
 
 .site-header.is-sticky .desktop-nav a::after {
-  background: linear-gradient(90deg, var(--memo-gold, #c9a35c), var(--memo-gold-light, #dfc487)) !important;
+  background: linear-gradient(90deg, var(--memo-gold, var(--color-accent)), var(--memo-gold-light, var(--color-accent))) !important;
 }
 
 /* Icons & Action buttons in sticky navbar */
 .site-header.is-sticky .icon-btn,
 .site-header.is-sticky .mobile-only,
 .site-header.is-sticky .menu-trigger {
-  color: var(--memo-ivory, #f5f0e7) !important;
+  color: var(--memo-ivory, var(--color-surface-muted)) !important;
   opacity: 0.94;
   transition: color 0.24s ease, transform 0.24s ease, opacity 0.24s ease;
 }
@@ -203,7 +203,7 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 .site-header.is-sticky .icon-btn:hover,
 .site-header.is-sticky .mobile-only:hover,
 .site-header.is-sticky .menu-trigger:hover {
-  color: var(--memo-gold, #c9a35c) !important;
+  color: var(--memo-gold, var(--color-accent)) !important;
   opacity: 1;
 }
 
@@ -215,32 +215,32 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 }
 
 .site-header.is-sticky .cart-link {
-  color: var(--memo-ivory, #f5f0e7) !important;
+  color: var(--memo-ivory, var(--color-surface-muted)) !important;
 }
 
 .site-header.is-sticky .cart-link b {
-  background: var(--memo-gold, #c9a35c) !important;
-  color: #0a0a0a !important;
-  border-color: #0a0a0a !important;
+  background: var(--memo-gold, var(--color-accent)) !important;
+  color: var(--color-secondary) !important;
+  border-color: var(--color-secondary) !important;
 }
 
 .site-header.is-sticky .brand img {
-  filter: brightness(1.1) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4)) !important;
+  filter: none !important;
 }
 
 @media (max-width: 767px) {
   .site-header.is-sticky {
-    background-color: rgba(10, 10, 10, 0.95) !important;
-    color: var(--memo-ivory, #f5f0e7) !important;
-    border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+    background-color: color-mix(in srgb, var(--color-secondary) 95.0%, transparent) !important;
+    color: var(--memo-ivory, var(--color-surface-muted)) !important;
+    border-bottom-color: color-mix(in srgb, var(--color-surface) 10.0%, transparent) !important;
   }
   .site-header.is-sticky .header-actions .icon-btn,
   .site-header.is-sticky .header-primary > .mobile-only {
-    color: var(--memo-ivory, #f5f0e7) !important;
+    color: var(--memo-ivory, var(--color-surface-muted)) !important;
   }
   .site-header.is-sticky .header-actions .icon-btn:active,
   .site-header.is-sticky .header-primary > .mobile-only:active {
-    background: rgba(255, 255, 255, 0.12) !important;
+    background: color-mix(in srgb, var(--color-surface) 12.0%, transparent) !important;
   }
 }
 
@@ -256,7 +256,7 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 
 @keyframes memo-badge-pop {
   0% { transform: scale(1); }
-  50% { transform: scale(1.35); background-color: var(--memo-gold, #c9a35c); color: #111; }
+  50% { transform: scale(1.35); background-color: var(--memo-gold, var(--color-accent)); color: var(--color-secondary); }
   100% { transform: scale(1); }
 }
 
@@ -338,7 +338,7 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
     transform: scale(1.07);
   }
   .category-rail__grid > a:hover strong {
-    color: var(--memo-gold, #c9a35c);
+    color: var(--memo-gold, var(--color-accent));
   }
 }
 
@@ -362,8 +362,8 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 
 .play-button:hover {
   transform: scale(1.12);
-  background: rgba(201, 163, 92, 0.85);
-  color: #0a0a0a;
+  background: color-mix(in srgb, var(--color-accent) 85.0%, transparent);
+  color: var(--color-secondary);
 }
 
 .play-button:active {
@@ -381,7 +381,7 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
   }
   .service-strip > div:hover svg {
     transform: scale(1.12);
-    stroke: var(--memo-gold, #c9a35c);
+    stroke: var(--memo-gold, var(--color-accent));
   }
 }
 
@@ -400,7 +400,7 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 
 @media (hover: hover) {
   .btn--gold:hover {
-    box-shadow: 0 8px 24px rgba(201, 163, 92, 0.28);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 28.0%, transparent);
     transform: translateY(-2px);
   }
 }
@@ -418,7 +418,7 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 @media (hover: hover) {
   .btn--dark:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--color-secondary) 18.0%, transparent);
   }
 }
 
@@ -437,7 +437,7 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 
 .ref-newsletter input:focus {
   outline: none;
-  box-shadow: 0 0 0 2px var(--memo-gold, #c9a35c);
+  box-shadow: 0 0 0 2px var(--memo-gold, var(--color-accent));
 }
 
 /* 11. Lookbook / Instagram Gallery */
@@ -463,7 +463,7 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 }
 
 .gallery-image-button.is-active {
-  border-color: var(--memo-gold, #c9a35c);
+  border-color: var(--memo-gold, var(--color-accent));
   transform: scale(0.98);
 }
 
@@ -478,8 +478,8 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 }
 
 .choice-row input:checked + span {
-  border-color: var(--memo-gold, #c9a35c);
-  box-shadow: 0 0 0 1.5px var(--memo-gold, #c9a35c);
+  border-color: var(--memo-gold, var(--color-accent));
+  box-shadow: 0 0 0 1.5px var(--memo-gold, var(--color-accent));
 }
 
 .quantity-stepper button {
@@ -508,7 +508,7 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 }
 
 .pdp-accordions details summary:hover {
-  color: var(--memo-gold, #c9a35c);
+  color: var(--memo-gold, var(--color-accent));
 }
 
 /* 13. Back to Top Floating Button */
@@ -520,10 +520,10 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid var(--ref-line, #e9e5de);
-  background: var(--memo-white, #fcfbf8);
-  color: var(--memo-text-primary, #111);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--ref-line, var(--color-border));
+  background: var(--memo-white, var(--color-primary));
+  color: var(--memo-text-primary, var(--color-secondary));
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-secondary) 8.0%, transparent);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -544,10 +544,10 @@ body.page-motion-ready:not(.gsap-active) [data-page-motion-item].is-page-visible
 }
 
 .back-to-top:hover {
-  background: var(--memo-black, #0a0a0a);
-  color: var(--memo-gold, #c9a35c);
+  background: var(--memo-black, var(--color-secondary));
+  color: var(--memo-gold, var(--color-accent));
   transform: translateY(-3px) scale(1.06);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-secondary) 15.0%, transparent);
 }
 
 .back-to-top:active {
@@ -575,8 +575,8 @@ body.dashboard-shell .dash-sidebar nav a {
 }
 
 body.dashboard-shell .dash-sidebar nav a:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--memo-gold, #c9a35c);
+  background: color-mix(in srgb, var(--color-surface) 6.0%, transparent);
+  color: var(--memo-gold, var(--color-accent));
   padding-inline-start: 16px;
 }
 

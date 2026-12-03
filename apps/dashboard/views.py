@@ -119,7 +119,7 @@ def overview(request):
         chart_points.append({"label": day.strftime("%d/%m") if index % 5 == 0 or index == 29 else "", "height": max(2, int(float(total) / peak * 100)) if total else 1, "total": total})
     status_counts = list(orders.values("status").annotate(total=Count("id")).order_by("-total"))
     status_labels = dict(Order.STATUS)
-    status_colors = ["#d1a23d", "#4e8e64", "#5574a4", "#9b6844", "#803f3f", "#785786", "#4d7779"]
+    status_colors = ["var(--color-accent)", "#4e8e64", "#5574a4", "#9b6844", "#803f3f", "#785786", "#4d7779"]
     total_orders = max(sum(item["total"] for item in status_counts), 1)
     donut_segments, start = [], 0
     for index, item in enumerate(status_counts):
@@ -139,7 +139,7 @@ def overview(request):
         "low_stock": ProductVariant.objects.filter(is_active=True, stock_quantity__lte=F("low_stock_threshold")).select_related("product", "color", "size")[:8],
         "chart_points": chart_points,
         "status_counts": status_counts,
-        "donut_background": f"conic-gradient({', '.join(donut_segments)})" if donut_segments else "#2b3135",
+        "donut_background": f"conic-gradient({', '.join(donut_segments)})" if donut_segments else "var(--dash-border)",
     }
     return render(request, "dashboard/overview.html", context)
 

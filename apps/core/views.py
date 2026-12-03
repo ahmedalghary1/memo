@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.translation import get_language
 from django.utils.http import url_has_allowed_host_and_scheme
 from .forms import ContactMessageForm
-from .models import InfoPageContent
+from .models import InfoPageContent, StoreSettings
 
 def home(request):
     products = Product.objects.available().prefetch_related("images", "variants__color", "variants__size")
@@ -18,6 +18,12 @@ def home(request):
     home_categories = list(active_categories.filter(parent__isnull=True)[:6])
     if not home_categories:
         home_categories = list(active_categories[:6])
+    for category in home_categories:
+        category.home_cover = (
+            f"images/categories/{category.slug}.webp"
+            if category.slug in {"men", "women", "unisex", "kids"}
+            else "images/memo-campaign.webp"
+        )
     now = timezone.now()
     featured_collection = (
         Collection.objects.filter(is_active=True)
@@ -26,6 +32,9 @@ def home(request):
         .first()
     )
     context = {
+        "hero_pick": products.filter(
+            variants__is_active=True, variants__stock_quantity__gt=0, images__isnull=False,
+        ).distinct().order_by("-featured", "-new_arrival", "-created_at", "pk").first(),
         "featured_products": products.filter(new_arrival=True)[:4],
         "best_sellers": products.filter(bestseller=True)[:6],
         "categories": home_categories,
@@ -38,7 +47,7 @@ def search(request):
     products = Product.objects.available()
     if q:
         from django.db.models import Q
-        products = products.filter(Q(name__icontains=q) | Q(name_ar__icontains=q) | Q(base_sku__icontains=q) | Q(category__name__icontains=q) | Q(collections__name__icontains=q)).distinct()
+        products = products.filter(Q(name__icontains=q) | Q(name_ar__icontains=q) | Q(base_sku__icontains=q) | Q(category__name__icontains=q) | Q(category__name_ar__icontains=q) | Q(collections__name__icontains=q) | Q(collections__name_ar__icontains=q)).distinct()
     else:
         products = products.none()
     products = products.prefetch_related("images", "variants__color", "variants__size")
@@ -81,7 +90,7 @@ def info_page(request, page):
     pages = {
         "about": ("About us", "MEMO is a contemporary fashion brand from Cairo. We design everyday pieces with a clear identity, selected fabrics, and cuts made for movement."),
         "shipping": ("Shipping", "We prepare orders within two business days. Standard delivery within Egypt usually takes 2–5 business days."),
-        "returns": ("Exchanges and returns", "You can request a return within 14 days of delivery for unused items in their original condition."),
+        "returns": ("Exchanges and returns", "You can request a return within {days} days of delivery for unused items in their original condition."),
         "privacy": ("Privacy", "We use your data only to process your order and support you. We do not sell customer data or share it for external advertising."),
         "terms": ("Terms", "Orders are subject to stock and delivery confirmation. Prices are in Egyptian pounds and include applicable taxes."),
         "sizes": ("Size guide", "Choose your usual size for MEMO's relaxed fit. We review measurements for every piece before launch, and you can contact us before ordering."),
@@ -90,7 +99,7 @@ def info_page(request, page):
     pages_ar = {
         "about": ("عن ميمو", "ميمو علامة أزياء معاصرة من القاهرة. نصمم قطعًا يومية بهوية واضحة وخامات مختارة وقصّات تمنحك حرية الحركة."),
         "shipping": ("الشحن", "نجهز الطلبات خلال يومي عمل. يستغرق التوصيل العادي داخل مصر عادةً من يومين إلى خمسة أيام عمل."),
-        "returns": ("الاستبدال والاسترجاع", "يمكنك طلب استرجاع المنتج خلال 14 يومًا من الاستلام إذا كان غير مستخدم وبحالته الأصلية."),
+        "returns": ("الاستبدال والاسترجاع", "يمكنك طلب استرجاع المنتج خلال {days} يومًا من الاستلام إذا كان غير مستخدم وبحالته الأصلية."),
         "privacy": ("الخصوصية", "نستخدم بياناتك لتنفيذ طلبك وتقديم الدعم فقط. لا نبيع بيانات العملاء ولا نشاركها للإعلانات الخارجية."),
         "terms": ("الشروط والأحكام", "تخضع الطلبات لتأكيد المخزون والتوصيل. الأسعار بالجنيه المصري وتشمل الضرائب المطبقة."),
         "sizes": ("دليل المقاسات", "اختر مقاسك المعتاد لقصّات ميمو المريحة. نراجع قياسات كل قطعة قبل إطلاقها، ويمكنك التواصل معنا قبل الطلب."),
@@ -98,6 +107,8 @@ def info_page(request, page):
     }
     defaults = pages_ar if get_language() == "ar" else pages
     title, content = defaults.get(page, defaults["about"])
+    if page == "returns":
+        content = content.format(days=StoreSettings.load().returns_days)
     edited_page = InfoPageContent.objects.filter(page=page).first()
     if edited_page:
         if get_language() == "ar":

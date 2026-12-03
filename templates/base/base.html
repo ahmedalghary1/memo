@@ -12,28 +12,29 @@
   <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/memo-campaign.png' %}{% endblock %}">
   <meta property="og:locale" content="{% if request.LANGUAGE_CODE == 'ar' %}ar_EG{% else %}en_US{% endif %}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="{% block theme_color %}#0A0A0A{% endblock %}">
+  <meta name="theme-color" content="{% block theme_color %}#141414{% endblock %}">
   <script>document.documentElement.classList.add('motion-capable')</script>
   <link rel="icon" type="image/webp" sizes="256x256" href="{% static 'images/memo-logo.webp' %}?v=20261015">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'css/base.css' %}">
-  <link rel="stylesheet" href="{% static 'css/components.css' %}">
-  <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=20261203-2">
-  <link rel="stylesheet" href="{% static 'css/forms-extra.css' %}">
-  <link rel="stylesheet" href="{% static 'css/reference.css' %}?v=20261015-1">
-  <link rel="stylesheet" href="{% static 'css/reference-fixes.css' %}">
-  <link rel="stylesheet" href="{% static 'css/polish.css' %}?v=20261203-2">
-  <link rel="stylesheet" href="{% static 'css/mobile.css' %}?v=20260830-1">
-  <link rel="stylesheet" href="{% static 'css/motion.css' %}?v=20261015-1">
-  <link rel="stylesheet" href="{% static 'css/category-menu.css' %}?v=20261014-1">
-  <link rel="stylesheet" href="{% static 'css/collections.css' %}?v=20261014-1">
-  <link rel="stylesheet" href="{% static 'css/storefront-en.css' %}?v=20261203-2">
-  <link rel="stylesheet" href="{% static 'css/responsive.css' %}?v=20261022-1">
-  {% if request.LANGUAGE_CODE == 'ar' %}<link rel="stylesheet" href="{% static 'css/storefront-ar.css' %}?v=20261025-3">{% endif %}
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=memo-spacing-1">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/forms-extra.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/reference.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/reference-fixes.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/polish.css' %}?v=announcement-flow-1">
+  <link rel="stylesheet" href="{% static 'css/mobile.css' %}?v=announcement-flow-1">
+  <link rel="stylesheet" href="{% static 'css/motion.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/category-menu.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/collections.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/storefront-en.css' %}?v=memo-identity-1">
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}?v=memo-identity-1">
+  {% if request.LANGUAGE_CODE == 'ar' %}<link rel="stylesheet" href="{% static 'css/storefront-ar.css' %}?v=memo-identity-1">{% endif %}
   {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/storefront-identity.css' %}?v=memo-ux-1">
 </head>
 <body class="{% block body_class %}{% endblock %}{% if store_settings.display_announcement_text %} has-announcement{% endif %}">
   <a class="skip-link" href="#main">{% if request.LANGUAGE_CODE == 'ar' %}تخطَّ إلى المحتوى{% else %}Skip to content{% endif %}</a>
@@ -42,7 +43,7 @@
   {% include 'components/search-overlay.html' %}
   {% include 'components/cart-drawer.html' %}
   <button class="filter-backdrop" type="button" data-filter-backdrop aria-label="{{ "Close filters"|ui_text }}" hidden></button>
-  {% if messages %}<div class="toast-region" aria-live="polite">{% for message in messages %}<div class="toast toast--{{ message.tags }}">{{ message|ui_text }}</div>{% endfor %}</div>{% endif %}
+  {% if messages %}<div class="toast-region" aria-live="polite">{% for message in messages %}<div class="toast toast--{{ message.tags }}"><span>{{ message|ui_text }}</span><button type="button" data-toast-close aria-label="{% if request.LANGUAGE_CODE == 'ar' %}إغلاق الرسالة{% else %}Dismiss message{% endif %}">×</button></div>{% endfor %}</div>{% endif %}
   <main id="main">{% block content %}{% endblock %}</main>
   {% include 'components/footer.html' %}
   <button class="back-to-top" type="button" data-back-to-top aria-label="{{ "Back to top"|ui_text }}">↑</button>
@@ -52,8 +53,8 @@
   <script src="{% static 'vendor/three.min.js' %}" defer></script>
   {% endblock %}
   <script src="{% static 'js/digits.js' %}?v=20260829-1" defer></script>
-  <script src="{% static 'js/motion.js' %}?v=20261024-1" defer></script>
-  <script type="module" src="{% static 'js/core.js' %}?v=20261203-2"></script>
+  <script src="{% static 'js/motion.js' %}?v=memo-identity-1" defer></script>
+  <script type="module" src="{% static 'js/core.js' %}?v=memo-ux-1"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -6,7 +6,10 @@
   <h1>{% if query %}{{ "Results for “"|ui_text }}{{ query }}”{% else %}{{ "Search MEMO"|ui_text }}{% endif %}</h1>
   <form action="{% url 'core:search' %}"><label class="sr-only" for="page-search">{% if request.LANGUAGE_CODE == "ar" %}ابحث عن قطعة{% else %}{{ "Find a piece"|ui_text }}{% endif %}</label><input id="page-search" name="q" value="{{ query }}" placeholder="{% if request.LANGUAGE_CODE == 'ar' %}اسم المنتج أو رمزه أو المجموعة{% else %}Product name, code, or collection{% endif %}" required><button class="btn btn--dark">{% if request.LANGUAGE_CODE == "ar" %}بحث{% else %}Search{% endif %}</button></form>
   {% if query %}<p class="search-count">{{ page_obj.paginator.count }} {{ "matching results"|ui_text }}</p>{% endif %}
-  {% include 'components/product-grid.html' with products=products %}
-  {% if page_obj.has_other_pages %}<nav class="pagination" aria-label="{{ "Search result pages"|ui_text }}">{% if page_obj.has_previous %}<a href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}" aria-label="{{ "Previous page"|ui_text }}">‹</a>{% endif %}<span>{{ page_obj.number }}</span><small>of {{ page_obj.paginator.num_pages }}</small>{% if page_obj.has_next %}<a href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}" aria-label="{{ "Next page"|ui_text }}">›</a>{% endif %}</nav>{% endif %}
+  {% if products %}{% include 'components/product-grid.html' with products=products %}{% elif query %}
+  <div class="search-empty"><h2>{% if request.LANGUAGE_CODE == 'ar' %}لم نجد قطعًا مطابقة{% else %}No matching pieces{% endif %}</h2>
+    <p>{% if request.LANGUAGE_CODE == 'ar' %}جرّب اسم القطعة أو كود المنتج، أو تصفّح كل المنتجات.{% else %}Try the item name or product code, or browse the full shop.{% endif %}</p>
+    <a class="btn btn--dark" href="{% url 'catalog:list' %}">{% if request.LANGUAGE_CODE == 'ar' %}تصفّح المنتجات{% else %}Browse products{% endif %}</a></div>{% endif %}
+  {% if page_obj.has_other_pages %}<nav class="pagination" aria-label="{{ "Search result pages"|ui_text }}">{% if page_obj.has_previous %}<a href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}" aria-label="{{ "Previous page"|ui_text }}">‹</a>{% endif %}<span>{{ page_obj.number }}</span><small>{% if request.LANGUAGE_CODE == "ar" %}من{% else %}of{% endif %} {{ page_obj.paginator.num_pages }}</small>{% if page_obj.has_next %}<a href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}" aria-label="{{ "Next page"|ui_text }}">›</a>{% endif %}</nav>{% endif %}
 </section>
 {% endblock %}

@@ -5,7 +5,7 @@ const syncDashboardTheme=()=>{
   themeToggle?.setAttribute('aria-pressed',String(light));
   const label=themeToggle?.querySelector('[data-dashboard-theme-label]');
   if(label)label.textContent=light?'الوضع الداكن':'الوضع الفاتح';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#f5f2ec':'#101518');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue(light?'--color-primary':'--color-secondary').trim());
 };
 themeToggle?.addEventListener('click',()=>{
   const next=document.documentElement.dataset.dashboardTheme==='light'?'dark':'light';

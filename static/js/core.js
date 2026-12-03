@@ -102,11 +102,19 @@ function update(){
   if(checkedColor&&selectedColor)selectedColor.textContent=checkedColor.dataset.label||'';
   if(checkedColor&&mobileColorLabel)mobileColorLabel.textContent=checkedColor.dataset.label||'';
   mobileSwatches.forEach(btn=>btn.classList.toggle('is-active',btn.dataset.colorSlug===color));
-  sizeInputs.forEach(s=>{const match=variants.some(v=>v.color===color&&v.size===s.value&&v.stock>0);s.disabled=needsColor&&!checkedColor||!!checkedColor&&!match;if(s.disabled&&s.checked)s.checked=false});
+  sizeInputs.forEach(s=>{const match=variants.some(v=>v.color===color&&v.size===s.value&&v.stock>0);s.disabled=needsColor&&!checkedColor||!match;if(s.disabled&&s.checked)s.checked=false});
   window.dispatchEvent(new CustomEvent('productcolorchange',{detail:{color}}));
   if(checkedColor&&color){const url=new URL(location.href);url.searchParams.set('color',color);history.replaceState({},'',url)}
   const activeSize=qs('input[name="size"]:checked',variantForm)?.value??'';
-  const v=variants.find(x=>x.color===color&&x.size===activeSize);
+  const selectionComplete=(!needsColor||checkedColor)&&(!needsSize||qs('input[name="size"]:checked',variantForm));
+  const v=selectionComplete&&variants.find(x=>x.color===color&&x.size===activeSize);
+  const priceBox=qs('.pdp-price');
+  const price=v ? v.price : Number(priceBox.dataset.base);
+  const compare=Number(priceBox.dataset.compare);
+  qsa('[data-current-price]').forEach(el=>el.textContent=price.toLocaleString('en-US')+' '+priceBox.dataset.currency);
+  qs('del',priceBox).hidden=compare<=price;
+  qs('[data-saving]',priceBox).parentElement.hidden=compare<=price;
+  qs('[data-saving]',priceBox).textContent=compare>price?Math.floor(100*(compare-price)/compare):0;
   if(!v){
     id.value='';const missing=[];
     if(needsColor&&!checkedColor)missing.push(ui('color','اللون'));
@@ -161,7 +169,20 @@ qsa('.product-card').forEach(card=>{
   if (initial) selectColor(initial);
 });
 
-qsa('.toast').forEach(t=>setTimeout(()=>t.remove(),4500));
+qsa('.toast').forEach(toast=>{
+  const dismiss=()=>toast.remove();
+  qs('[data-toast-close]',toast)?.addEventListener('click',dismiss);
+  if(!toast.matches('.toast--error,.toast--warning')){
+    let timer;
+    const pause=()=>clearTimeout(timer);
+    const resume=()=>{pause();if(!toast.matches(':hover,:focus-within'))timer=setTimeout(dismiss,6500)};
+    toast.addEventListener('mouseenter',pause);
+    toast.addEventListener('mouseleave',resume);
+    toast.addEventListener('focusin',pause);
+    toast.addEventListener('focusout',()=>requestAnimationFrame(resume));
+    resume();
+  }
+});
 
 if(variantForm){
   const addButton=qs('[data-add-button]',variantForm), buyButton=qs('[data-buy-button]',variantForm);
@@ -222,7 +243,7 @@ if(checkoutForm&&checkoutSummary){
   const normalizeNumber=value=>Number(String(value??'').replace(/[٠-٩]/g,digit=>'٠١٢٣٤٥٦٧٨٩'.indexOf(digit)).replace(/[٬,\s]/g,'').replace('٫','.'));
   const shippingPrices={standard:normalizeNumber(checkoutSummary.dataset.standardShipping),express:normalizeNumber(checkoutSummary.dataset.expressShipping)};
   const parsedTotal=normalizeNumber(checkoutSummary.dataset.orderTotal),baseTotal=Number.isFinite(parsedTotal)?parsedTotal:0;
-const money=value=>`${Math.round(Number.isFinite(value)?value:0).toLocaleString('en-US')} ${currency}`;
+const money=value=>`${(Number.isFinite(value)?value:0).toLocaleString('en-US',{maximumFractionDigits:2})} ${currency}`;
   const updateCheckoutTotal=()=>{
     const method=qs('input[name="shipping_method"]:checked',checkoutForm)?.value||qs('select[name="shipping_method"]',checkoutForm)?.value||'standard';
     const shipping=shippingPrices[method]??shippingPrices.standard;

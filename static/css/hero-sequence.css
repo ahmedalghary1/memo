@@ -1,8 +1,8 @@
 .sequence-hero {
   position: relative;
   height: 100vh;
-  background: #282a2c; /* Most frequent pixel in frame_001.webp. */
-  color: #fff;
+  background: var(--color-surface-dark); /* Most frequent pixel in frame_001.webp. */
+  color: var(--color-surface);
   isolation: isolate;
 }
 
@@ -14,7 +14,7 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #282a2c;
+  background: var(--color-surface-dark);
 }
 
 .sequence-hero__poster,
@@ -34,12 +34,12 @@
 
 .sequence-hero .ref-hero__copy {
   z-index: 2;
-  color: #fff;
+  color: var(--color-surface);
   pointer-events: auto;
 }
 
-.sequence-hero .ref-hero__copy h1 { color: #fff; }
-.sequence-hero .ref-hero__copy p { color: #eee; }
+.sequence-hero .ref-hero__copy h1 { color: var(--color-surface); }
+.sequence-hero .ref-hero__copy p { color: var(--color-surface-muted); }
 .sequence-hero .hero-scroll { z-index: 2; }
 
 .sequence-hero__loader {
@@ -50,8 +50,8 @@
   align-content: center;
   justify-items: center;
   gap: 12px;
-  background: #282a2c;
-  color: #fff;
+  background: var(--color-surface-dark);
+  color: var(--color-surface);
   font-size: 12px;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -59,8 +59,8 @@
 
 .sequence-hero.is-loading .sequence-hero__loader { display: grid; }
 .sequence-hero__loader strong { font-size: 28px; font-weight: 400; letter-spacing: 0; }
-.sequence-hero__progress { width: min(240px, 65vw); height: 2px; background: #ffffff35; }
-.sequence-hero__progress span { display: block; height: 100%; width: 0; background: #e1b34d; transition: width .15s linear; }
+.sequence-hero__progress { width: min(240px, 65vw); height: 2px; background: color-mix(in srgb, var(--color-surface) 20.8%, transparent); }
+.sequence-hero__progress span { display: block; height: 100%; width: 0; background: var(--color-accent); transition: width .15s linear; }
 
 @media (max-width: 767px) {
   .sequence-hero__poster img { object-fit: cover; }

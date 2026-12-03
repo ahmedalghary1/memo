@@ -1,0 +1,39 @@
+{% load static ui_tags %}
+<section class="shop-cover" aria-labelledby="cover-title">
+  <div class="shop-cover__inner shell">
+    <div class="shop-cover__stage">
+      <picture class="shop-cover__art">
+        <source media="(max-width: 700px)" srcset="{% static 'images/memo-still-life-small.webp' %}">
+        <img src="{% static 'images/memo-still-life.webp' %}" alt="" width="1800" height="900" fetchpriority="high">
+      </picture>
+      <header class="shop-cover__heading">
+      <div>
+        {% if store_settings.display_hero_kicker %}<p class="shop-cover__kicker">{{ store_settings.display_hero_kicker }}</p>{% endif %}
+        <h1 id="cover-title">{{ store_settings.display_hero_title }}</h1>
+      </div>
+      {% if store_settings.display_hero_description %}<p class="shop-cover__intro">{{ store_settings.display_hero_description }}</p>{% endif %}
+        <a class="shop-cover__cta" href="{% if featured_collection %}{{ featured_collection.get_absolute_url }}{% else %}{% url 'catalog:list' %}?sort=new{% endif %}">
+          {% if request.LANGUAGE_CODE == 'ar' %}تسوّق{% else %}Shop{% endif %}
+          {% if featured_collection %}{{ featured_collection.localized_name }}{% elif request.LANGUAGE_CODE == 'ar' %}المجموعة{% else %}the collection{% endif %}<b aria-hidden="true">↗</b>
+        </a>
+      </header>
+    </div>
+    <div class="shop-cover__gallery">
+      {% if hero_pick %}
+        <a class="shop-cover__tile" href="{{ hero_pick.get_absolute_url }}">
+          <span class="shop-cover__caption"><strong>{{ hero_pick.display_name }}</strong>
+            <span>{{ hero_pick.price|floatformat:"-2" }} {{ "EGP"|ui_text }}{% if hero_pick.discount_percent %} <del>{{ hero_pick.compare_at_price|floatformat:"-2" }}</del>{% endif %}</span></span>
+        </a>
+      {% endif %}
+      {% for category in categories|slice:":2" %}
+        {% if not hero_pick or forloop.first %}
+          <a class="shop-cover__tile" href="{{ category.get_absolute_url }}">
+            <span class="shop-cover__caption"><strong>{{ category.localized_name }}</strong><b aria-hidden="true">↗</b></span>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="shop-cover__service"><span>{% if request.LANGUAGE_CODE == 'ar' %}الدفع عند الاستلام{% else %}Cash on delivery{% endif %}</span><a href="{% url 'core:info' 'returns' %}">{% if request.LANGUAGE_CODE == 'ar' %}سياسة الاسترجاع{% else %}Return policy{% endif %} <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section>
+

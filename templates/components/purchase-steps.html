@@ -1,0 +1,6 @@
+{% load ui_tags %}
+<ol class="purchase-steps" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}خطوات الطلب{% else %}Order progress{% endif %}">
+  <li {% if step == 1 %}aria-current="step"{% endif %}>{% if step == 2 %}<a href="{% url 'cart:detail' %}">{{ "Bag"|ui_text }}</a>{% else %}{{ "Bag"|ui_text }}{% endif %}</li>
+  <li {% if step == 2 %}aria-current="step"{% endif %}>{{ "Checkout"|ui_text }}</li>
+  <li {% if step == 3 %}aria-current="step"{% endif %}>{{ "Order received"|ui_text }}</li>
+</ol>

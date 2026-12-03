@@ -65,9 +65,11 @@
       textureCanvas.height = 64;
       const ctx = textureCanvas.getContext('2d');
       const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      grad.addColorStop(0, 'rgba(255, 245, 220, 1)');
-      grad.addColorStop(0.3, 'rgba(225, 179, 77, 0.85)');
-      grad.addColorStop(0.7, 'rgba(201, 163, 92, 0.25)');
+      const palette = getComputedStyle(document.documentElement);
+      const accent = palette.getPropertyValue('--color-accent').trim();
+      grad.addColorStop(0, palette.getPropertyValue('--color-primary').trim());
+      grad.addColorStop(0.3, accent + 'd9');
+      grad.addColorStop(0.7, accent + '40');
       grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 64, 64);

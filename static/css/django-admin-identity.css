@@ -1,0 +1,49 @@
+:root, html[data-theme] {
+  --primary: var(--color-surface-dark);
+  --secondary: var(--color-secondary);
+  --accent: var(--color-accent);
+  --header-bg: var(--color-secondary);
+  --header-color: var(--color-text-inverse);
+  --header-branding-color: var(--color-accent);
+  --breadcrumbs-bg: var(--color-surface-dark);
+  --breadcrumbs-fg: var(--color-text-inverse);
+  --button-bg: var(--color-accent);
+  --button-fg: var(--color-accent-text);
+  --button-hover-bg: var(--color-accent-hover);
+  --default-button-bg: var(--color-accent);
+  --default-button-hover-bg: var(--color-accent-hover);
+  --link-fg: var(--body-fg);
+  --link-selected-fg: var(--body-fg);
+}
+html[data-theme="light"] {
+  --body-bg: var(--color-background);
+  --body-fg: var(--color-text-primary);
+  --body-quiet-color: var(--color-text-secondary);
+  --hairline-color: var(--color-border);
+  --border-color: var(--color-border);
+  --darkened-bg: var(--color-surface-muted);
+}
+html[data-theme="dark"] {
+  --body-bg: var(--color-secondary);
+  --body-fg: var(--color-text-inverse);
+  --darkened-bg: var(--color-surface-dark);
+  --hairline-color: var(--color-border-dark);
+}
+html[data-theme="auto"] {
+  --body-bg: var(--color-background);
+  --body-fg: var(--color-text-primary);
+  --body-quiet-color: var(--color-text-secondary);
+  --darkened-bg: var(--color-surface-muted);
+  --border-color: var(--color-border);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    --body-bg: var(--color-secondary);
+    --body-fg: var(--color-text-inverse);
+    --body-quiet-color: var(--color-border);
+    --darkened-bg: var(--color-surface-dark);
+    --border-color: var(--color-border-dark);
+  }
+}
+:root, html[data-theme] { --link-hover-color: var(--body-fg); --selected-row: var(--darkened-bg); }
+:focus-visible { outline: 2px solid var(--body-fg); outline-offset: 2px; }
