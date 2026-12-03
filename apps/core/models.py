@@ -101,3 +101,27 @@ class ContactMessage(models.Model):
 
     def __str__(self):
         return f"{self.name} — {self.subject}"
+
+
+class OfferBanner(models.Model):
+    title_ar = models.CharField("عنوان العرض بالعربية", max_length=100)
+    title_en = models.CharField("عنوان العرض بالإنجليزية", max_length=100, blank=True)
+    image = models.ImageField("صورة البانر", upload_to="offers/", blank=True)
+    product = models.ForeignKey(
+        "catalog.Product", verbose_name="المنتج المرتبط بالعرض", blank=True, null=True,
+        on_delete=models.SET_NULL, help_text="عند تركه فارغًا يفتح البانر قائمة المنتجات المرتّبة حسب الخصم.",
+    )
+    sort_order = models.PositiveIntegerField("ترتيب العرض", default=0)
+    is_active = models.BooleanField("ظاهر", default=True)
+
+    class Meta:
+        ordering = ["sort_order", "pk"]
+        verbose_name = "بانر عرض"
+        verbose_name_plural = "بانرات العروض"
+
+    @property
+    def display_title(self):
+        return self.title_en if get_language() != "ar" and self.title_en else self.title_ar
+
+    def __str__(self):
+        return self.title_ar

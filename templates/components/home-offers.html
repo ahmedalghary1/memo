@@ -1,0 +1,10 @@
+<section class="home-offers shell" aria-labelledby="home-offers-title">
+  <div class="section-title"><h2 id="home-offers-title">{% if request.LANGUAGE_CODE == 'ar' %}العروض{% else %}Offers{% endif %}</h2></div>
+  <div class="home-offers__grid">
+    {% for banner in offer_banners %}
+      {% include 'components/offer-card.html' with product=banner.product title=banner.display_title %}
+    {% empty %}
+      {% include 'components/offer-card.html' with product=automatic_offer title=automatic_offer.display_name %}
+    {% endfor %}
+  </div>
+</section>

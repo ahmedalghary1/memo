@@ -19,17 +19,21 @@ from .product_excel import export_products, import_products
 
 from apps.catalog.models import Category, Collection, Color, InventoryMovement, Product, ProductImage, ProductVariant, Size
 from apps.marketing.models import NewsletterSubscriber
-from apps.core.models import ContactMessage, InfoPageContent, StoreSettings
+from apps.core.models import ContactMessage, InfoPageContent, OfferBanner, StoreSettings
 from apps.orders.models import Coupon, Order, OrderEvent
 from .forms import (
     CategoryForm, CollectionForm, ColorForm, ContactMessageStatusForm, CouponForm,
     NewsletterSubscriberForm, OrderDetailsForm, OrderWorkflowForm, ProductForm as ProductDashboardForm,
     ProductImageForm, ProductVariantForm, SizeForm, StoreSettingsForm, TeamMemberForm,
-    InfoPageContentForm, ProductColorImagesUploadForm, ProductImageFormSet, ProductVariantFormSet,
+    OfferBannerForm, InfoPageContentForm, ProductColorImagesUploadForm, ProductImageFormSet, ProductVariantFormSet,
 )
 
 
 SECTION_CONFIG = {
+    "offers": {
+        "title": "بانرات العروض", "label": "OFFERS", "model": OfferBanner, "form": OfferBannerForm,
+        "fields": ["title_ar", "sort_order", "is_active"], "search": ["title_ar", "title_en"],
+    },
     "pages": {
         "title": "محتوى الصفحات", "label": "SITE PAGES", "model": InfoPageContent,
         "form": InfoPageContentForm, "fields": ["page", "title", "updated_at"],
@@ -367,7 +371,7 @@ def section_form(request, section, pk=None):
     return render(request, "dashboard/entity-form.html", {
         "form": form, "title": f"تعديل {config['title']}" if instance else f"إضافة إلى {config['title']}",
         "label": config["label"], "cancel_url": "dashboard:data_section", "cancel_arg": section,
-        "multipart": section in {"categories", "collections", "colors", "media"}, "object": instance,
+        "multipart": section in {"offers", "categories", "collections", "colors", "media"}, "object": instance,
         "preview_url": instance.get_absolute_url() if section == "collections" and instance else None,
         "contact_message": instance if section == "messages" else None,
     })

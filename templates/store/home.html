@@ -1,5 +1,6 @@
 {% extends 'base/base.html' %}{% load ui_tags %}{% load static %}{% block body_class %}home reference-home{% endblock %}
 {% block head %}
+  <link rel="stylesheet" href="{% static 'css/home-offers.css' %}">
   <link rel="stylesheet" href="{% static 'css/home-categories.css' %}?v=memo-identity-1">
   <link rel="stylesheet" href="{% static 'css/home-hero.css' %}?v=announcement-flow-1">
 {% endblock %}
@@ -10,7 +11,7 @@
 
 {% if featured_collection %}<section class="featured-collection shell"><div class="featured-collection__copy"><p class="eyebrow">{{ "MEMO / COLLECTION"|ui_text }}</p><h2>{{ featured_collection.localized_name }}</h2>{% if featured_collection.localized_description %}<p>{{ featured_collection.localized_description|truncatechars:170 }}</p>{% endif %}<a class="btn btn--gold" href="{{ featured_collection.get_absolute_url }}">{{ "Explore collection →"|ui_text }}</a></div>{% if featured_collection.cover_image or featured_collection.hero_image %}<img src="{% if featured_collection.cover_image %}{{ featured_collection.optimized_cover_url }}{% else %}{{ featured_collection.optimized_hero_url }}{% endif %}" alt="{{ featured_collection.localized_name }}" loading="lazy">{% endif %}</section>{% endif %}
 
-<section class="ref-products shell"><div class="section-title"><h2>{% if request.LANGUAGE_CODE == "ar" %}المجموعة الجديدة{% else %}The new collection{% endif %}</h2><a href="{% url 'catalog:list' %}?sort=new">{% if request.LANGUAGE_CODE == "ar" %}عرض الكل{% else %}{{ "View all"|ui_text }}{% endif %}</a></div>{% include 'components/product-grid.html' with products=featured_products %}</section>
+{% include 'components/home-offers.html' %}
 
 <section class="essentials-banner shell"><video muted loop playsinline preload="none" poster="{% static 'images/memo-campaign.webp' %}" data-pause-offscreen><source src="{% static 'video/memo-film.mp4' %}" type="video/mp4"></video><div><p>{{ "MEMO ESSENTIALS"|ui_text }}</p><h2>{{ "Essentials made to last."|ui_text }}</h2><a class="btn btn--gold" href="{% url 'catalog:list' %}">{{ "Shop now"|ui_text }}</a></div><button class="play-button" type="button" data-video-toggle aria-label="{{ "Play video"|ui_text }}">▶</button></section>
 

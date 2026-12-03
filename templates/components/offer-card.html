@@ -1,0 +1,14 @@
+{% load static ui_tags %}
+<a class="offer-card" href="{% if product %}{{ product.get_absolute_url }}{% else %}{% url 'catalog:list' %}?sort=discount{% endif %}">
+  <div class="offer-card__copy">
+    {% if product.discount_percent %}<span class="offer-card__saving">{% if request.LANGUAGE_CODE == 'ar' %}خصم{% else %}Save{% endif %} {{ product.discount_percent }}%</span>{% endif %}
+    <h3>{% if title %}{{ title }}{% elif request.LANGUAGE_CODE == 'ar' %}ترقّب عروض ميمو{% else %}More offers on the way{% endif %}</h3>
+    {% if product %}<p>{{ product.price|floatformat:"-2" }} {{ "EGP"|ui_text }} {% if product.compare_at_price > product.price %}<del>{{ product.compare_at_price|floatformat:"-2" }} {{ "EGP"|ui_text }}</del>{% endif %}</p>{% endif %}
+    <span class="offer-card__action">{% if product or banner %}{% if request.LANGUAGE_CODE == 'ar' %}اكتشف العرض{% else %}Explore offer{% endif %}{% elif request.LANGUAGE_CODE == 'ar' %}تصفّح المنتجات{% else %}Browse products{% endif %}<i aria-hidden="true">→</i></span>
+  </div>
+  <div class="offer-card__photo">
+    {% if banner.image %}<img src="{{ banner.image.url }}" alt="" loading="lazy">
+    {% elif product.primary_image %}<img src="{{ product.primary_image.optimized_url }}" alt="" loading="lazy">
+    {% else %}<img src="{% static 'images/memo-still-life-small.webp' %}" alt="" loading="lazy">{% endif %}
+  </div>
+</a>

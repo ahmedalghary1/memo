@@ -1,4 +1,4 @@
-from django.db.models import Prefetch, Q
+from django.db.models import F, Prefetch, Q
 from django.shortcuts import render
 from django.http import JsonResponse
 from apps.catalog.models import Category, Collection, Product, ProductImage
@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.translation import get_language
 from django.utils.http import url_has_allowed_host_and_scheme
 from .forms import ContactMessageForm
-from .models import InfoPageContent, StoreSettings
+from .models import InfoPageContent, OfferBanner, StoreSettings
 
 def home(request):
     products = Product.objects.available().prefetch_related("images", "variants__color", "variants__size")
@@ -31,7 +31,17 @@ def home(request):
         .filter(Q(ends_at__isnull=True) | Q(ends_at__gte=now))
         .first()
     )
+    offer_banners = list(OfferBanner.objects.filter(is_active=True).filter(
+        Q(product__isnull=True) | Q(product__in=Product.objects.available())
+    ).select_related("product").prefetch_related("product__images"))
+    automatic_offer = None
+    if not offer_banners:
+        automatic_offer = products.filter(
+            compare_at_price__gt=F("price"), variants__is_active=True, variants__stock_quantity__gt=0,
+        ).order_by("-featured", "-created_at", "pk").first()
     context = {
+        "offer_banners": offer_banners,
+        "automatic_offer": automatic_offer,
         "hero_pick": products.filter(
             variants__is_active=True, variants__stock_quantity__gt=0, images__isnull=False,
         ).distinct().order_by("-featured", "-new_arrival", "-created_at", "pk").first(),

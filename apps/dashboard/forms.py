@@ -7,7 +7,7 @@ from django.forms import inlineformset_factory
 from apps.catalog.models import Category, Collection, Color, Product, ProductImage, ProductVariant, Size
 from apps.marketing.models import NewsletterSubscriber
 from apps.orders.models import Coupon, Order
-from apps.core.models import ContactMessage, InfoPageContent, StoreSettings
+from apps.core.models import ContactMessage, InfoPageContent, OfferBanner, StoreSettings
 
 
 class DashboardModelForm(forms.ModelForm):
@@ -394,3 +394,9 @@ class TeamMemberForm(forms.ModelForm):
             elif not user.is_superuser:
                 user.user_permissions.remove(permission)
         return user
+
+
+class OfferBannerForm(DashboardModelForm):
+    class Meta:
+        model = OfferBanner
+        fields = ["title_ar", "title_en", "image", "product", "sort_order", "is_active"]
