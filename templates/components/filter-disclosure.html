@@ -1,0 +1,5 @@
+{% load ui_tags %}
+<button class="filter-disclosure" type="button" aria-controls="{{ options_id }}" aria-expanded="false" hidden>
+  <span class="filter-disclosure__more">{{ "Show more"|ui_text }}</span>
+  <span class="filter-disclosure__less">{{ "Show less"|ui_text }}</span>
+</button>

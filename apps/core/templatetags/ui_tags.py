@@ -117,6 +117,7 @@ ARABIC = {
     "Active filters:": "عوامل التصفية النشطة:", "In stock only ×": "المتوفر فقط ×",
     "Clear all": "مسح الكل", "Close ×": "إغلاق ×", "Size": "المقاس", "Color": "اللون",
     "In stock only": "المتوفر فقط", "Apply filters": "تطبيق التصفية",
+    "Show more": "عرض المزيد", "Show less": "عرض أقل",
     "MEMO / COLLECTIONS": "ميمو / المجموعات", "Explore collection →": "استكشف المجموعة ←",
     "No collections available right now.": "لا توجد مجموعات متاحة الآن.",
     "MEMO ESSENTIALS": "أساسيات ميمو", "Essentials made to last.": "أساسيات تدوم طويلًا.",

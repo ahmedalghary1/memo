@@ -57,6 +57,30 @@ if(filter&&filterOpen){
     else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
   });
   filterMobile.addEventListener('change',syncFilterMode);syncFilterMode();
+
+  for (const group of qsa('[data-filter-limit]', filter)) {
+    const toggle = qs('.filter-disclosure', group);
+    const options = document.getElementById(toggle.getAttribute('aria-controls'));
+    const extraInputs = qsa('input[type="checkbox"]', options).slice(Number(group.dataset.filterLimit));
+
+    function setExpanded(expanded) {
+      const hasExtraOptions = extraInputs.some(input => !input.checked);
+      toggle.setAttribute('aria-expanded', String(expanded));
+      for (const input of extraInputs) {
+        input.closest('label').hidden = !expanded && !input.checked;
+      }
+      toggle.hidden = !expanded && !hasExtraOptions;
+    }
+
+    setExpanded(false);
+    toggle.addEventListener('click', event => {
+      const expanding = toggle.getAttribute('aria-expanded') === 'false';
+      const firstHiddenInput = extraInputs.find(input => input.closest('label').hidden);
+      setExpanded(expanding);
+      if (expanding && event.detail === 0) firstHiddenInput?.focus();
+      if (toggle.hidden) extraInputs.at(-1)?.focus();
+    });
+  }
 }
 
 const preserveQuery=(form,allowedKeys=[])=>{
