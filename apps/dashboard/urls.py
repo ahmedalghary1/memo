@@ -27,4 +27,5 @@ urlpatterns = [
     path("data/<str:section>/", views.data_section, name="data_section"),
     path("data/<str:section>/new/", views.section_form, name="section_create"),
     path("data/<str:section>/<int:pk>/edit/", views.section_form, name="section_edit"),
+    path("data/categories/<int:pk>/delete/", views.category_delete, name="category_delete"),
 ]

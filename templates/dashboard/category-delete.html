@@ -1,0 +1,26 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}حذف الفئة — لوحة MEMO{% endblock %}
+{% block content %}
+<div class="dash-page">
+  <div class="dash-title"><h1>حذف الفئة</h1></div>
+  <section class="dash-panel delete-confirmation">
+    <h2>{{ category.localized_name }}</h2>
+    {% if has_products or has_children or has_coupon %}
+      <p>أكمل الخطوات التالية لحذف الفئة.</p>
+      <ul>
+        {% if has_products %}<li>انقل المنتجات الموجودة فيها إلى فئة أخرى.</li>{% endif %}
+        {% if has_children %}<li>انقل الفئات الفرعية إلى فئة أخرى أو احذف الفئات الفرعية الفارغة.</li>{% endif %}
+        {% if has_coupon %}<li>عدّل الكوبونات المخصّصة لهذه الفئة وحدها.</li>{% endif %}
+      </ul>
+      <div class="form-actions"><a href="{% url 'dashboard:data_section' 'categories' %}">العودة للفئات</a></div>
+    {% else %}
+      <p>سيتم حذف هذه الفئة نهائيًا من الكتالوج.</p>
+      <form method="post" class="form-actions">
+        {% csrf_token %}
+        <a href="{% url 'dashboard:data_section' 'categories' %}">إلغاء والعودة للفئات</a>
+        <button type="submit" class="dash-btn dash-btn--danger">حذف الفئة نهائيًا</button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

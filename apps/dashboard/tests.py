@@ -127,6 +127,55 @@ class DashboardPermissionTests(TestCase):
         self.grant_dashboard()
         self.client.force_login(self.user)
 
+    def test_category_delete_requires_dashboard_access_and_confirmation(self):
+        category = Category.objects.create(name="Tops", slug="delete-empty-category")
+        url = reverse("dashboard:category_delete", args=[category.pk])
+        list_url = reverse("dashboard:data_section", args=["categories"])
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.login_authorized()
+
+        self.assertContains(self.client.get(list_url), url)
+        self.assertContains(self.client.get(reverse("dashboard:section_edit", args=["categories", category.pk])), url)
+        self.assertContains(self.client.get(url), "حذف الفئة نهائيًا")
+        self.assertTrue(Category.objects.filter(pk=category.pk).exists())
+        self.assertRedirects(self.client.post(url), list_url)
+        self.assertFalse(Category.objects.filter(pk=category.pk).exists())
+        self.assertEqual(self.client.get(category.get_absolute_url()).status_code, 404)
+
+    def test_category_delete_preserves_products_and_subcategories(self):
+        self.login_authorized()
+        category = Category.objects.create(name="Tops", slug="delete-parent-category")
+        child = Category.objects.create(name="Shirts", slug="delete-child-category", parent=category)
+        product = Product.objects.create(name="Tee", slug="delete-category-tee", base_sku="CATEGORY-TEE", price=500, category=category)
+        url = reverse("dashboard:category_delete", args=[category.pk])
+
+        self.assertContains(self.client.get(url), "انقل المنتجات")
+        self.assertRedirects(self.client.post(url), url)
+        product.refresh_from_db()
+        self.assertEqual(product.category_id, category.pk)
+
+        product.category = child
+        product.save(update_fields=["category"])
+        self.assertContains(self.client.get(url), "انقل الفئات الفرعية")
+        self.assertRedirects(self.client.post(url), url)
+        child.refresh_from_db()
+        self.assertEqual(child.parent_id, category.pk)
+
+    def test_category_delete_cannot_turn_a_category_coupon_into_a_storewide_coupon(self):
+        self.login_authorized()
+        category = Category.objects.create(name="Tops", slug="delete-coupon-category")
+        other = Category.objects.create(name="Pants", slug="keep-coupon-category")
+        coupon = Coupon.objects.create(code="CATEGORY-ONLY", discount_type="fixed", value=50, starts_at=timezone.now(), ends_at=timezone.now() + timedelta(days=1))
+        coupon.categories.add(category)
+        url = reverse("dashboard:category_delete", args=[category.pk])
+
+        self.assertRedirects(self.client.post(url), url)
+        self.assertTrue(coupon.categories.filter(pk=category.pk).exists())
+        coupon.categories.add(other)
+        self.assertRedirects(self.client.post(url), reverse("dashboard:data_section", args=["categories"]))
+        self.assertEqual(list(coupon.categories.all()), [other])
+
     def test_product_delete_requires_dashboard_access_and_confirmation(self):
         category = Category.objects.create(name="Tops", slug="delete-tops")
         product = Product.objects.create(name="Tee", slug="delete-tee", base_sku="DEL-TEE", price=500, category=category, status="active")

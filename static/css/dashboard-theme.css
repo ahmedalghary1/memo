@@ -52,15 +52,16 @@ html[data-dashboard-theme="light"] .dash-theme-toggle__icon::before{content:"☾
 .status--new{background:color-mix(in srgb, var(--color-accent-active) 12.2%, transparent);color:var(--dash-accent)}
 .table-action,.dash-pagination a{border-color:var(--dash-border);color:var(--dash-accent)!important;border-radius:6px}
 .table-action:hover,.dash-pagination a:hover{background:var(--dash-accent);border-color:var(--dash-accent);color:var(--dash-accent-text)!important}
-.product-table-actions{display:flex;flex-wrap:wrap;gap:6px}
+.table-actions{display:flex;flex-wrap:wrap;gap:6px}
+.category-actions .table-action + .table-action{margin-inline-start:6px}
 .dashboard-shell a.table-action--danger{color:#ff9d9d!important}
 html[data-dashboard-theme="light"] .dashboard-shell a.table-action--danger{color:#963d3d!important}
 .dashboard-shell a.table-action--danger:hover{background:var(--dash-hover);text-decoration:underline}
-.product-delete-panel{max-inline-size:640px}
-.product-delete-panel h2{margin-block:0 .25rem;overflow-wrap:anywhere}
-.product-delete-panel .form-actions{flex-wrap:wrap}
-.product-delete-panel .dash-btn.dash-btn--danger{background:#963d3d;color:#fff}
-.product-delete-panel .dash-btn.dash-btn--danger:is(:hover,:active){background:#773030;color:#fff}
+.delete-confirmation{max-inline-size:640px}
+.delete-confirmation h2{margin-block:0 .25rem;overflow-wrap:anywhere}
+.delete-confirmation .form-actions{flex-wrap:wrap}
+.delete-confirmation .dash-btn.dash-btn--danger{background:#963d3d;color:#fff}
+.delete-confirmation .dash-btn.dash-btn--danger:is(:hover,:active){background:#773030;color:#fff}
 .dash-messages .dash-message{background:var(--dash-surface);color:var(--dash-text);border-color:var(--dash-accent);box-shadow:var(--dash-shadow)}
 .dash-messages .dash-message--success{border-color:#45a96b}
 .dash-messages .dash-message--error{border-color:#d86666}

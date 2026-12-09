@@ -397,6 +397,37 @@ def data_section(request, section):
 
 
 @staff_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def category_delete(request, pk):
+    categories = Category.objects.select_for_update() if request.method == "POST" else Category.objects.all()
+    category = get_object_or_404(categories, pk=pk)
+    linked_coupons = Coupon.objects.filter(categories=category)
+    if request.method == "POST":
+        list(Coupon.objects.filter(pk__in=linked_coupons).order_by("pk").select_for_update().values_list("pk", flat=True))
+
+    has_products = category.products.exists()
+    has_children = category.children.exists()
+    has_coupon = linked_coupons.filter(products__isnull=True).exclude(
+        categories__in=Category.objects.exclude(pk=pk),
+    ).exists()
+    if request.method == "POST":
+        if not (has_products or has_children or has_coupon):
+            try:
+                category.delete()
+            except ProtectedError:
+                messages.error(request, "أُضيفت منتجات مرتبطة بالفئة. انقلها إلى فئة أخرى أولًا.")
+            else:
+                messages.success(request, "تم حذف الفئة.")
+                return redirect("dashboard:data_section", section="categories")
+        return redirect("dashboard:category_delete", pk=pk)
+
+    return render(request, "dashboard/category-delete.html", {
+        "category": category, "has_products": has_products, "has_children": has_children, "has_coupon": has_coupon,
+    })
+
+
+@staff_required
 def section_form(request, section, pk=None):
     config = SECTION_CONFIG.get(section)
     if not config:

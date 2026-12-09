@@ -3,7 +3,7 @@
 {% block content %}
 <div class="dash-page">
   <div class="dash-title"><h1>{% if has_history or has_coupon %}أرشفة المنتج{% else %}تأكيد حذف المنتج{% endif %}</h1></div>
-  <section class="dash-panel product-delete-panel">
+  <section class="dash-panel delete-confirmation">
     <h2>{{ product.display_name }}</h2>
     <p><bdi>{{ product.base_sku }}</bdi></p>
     {% if has_history or has_coupon %}
