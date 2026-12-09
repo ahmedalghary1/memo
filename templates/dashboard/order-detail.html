@@ -14,9 +14,9 @@
               {% for entry in order_products %}{% with item=entry.item %}
                 <tr>
                   <td>
-                    {% if entry.product_url %}<a class="order-product" href="{{ entry.product_url }}" target="_blank" rel="noopener">{% else %}<div class="order-product">{% endif %}
-                      {% if entry.image_url %}<img class="order-product__image" src="{{ entry.image_url }}" alt="" width="52" height="65" loading="lazy">{% else %}<span class="order-product__image order-product__image--empty" aria-hidden="true">—</span>{% endif %}
-                      <span class="order-product__label">
+                    {% if entry.product_url %}<a class="product-cell" href="{{ entry.product_url }}" target="_blank" rel="noopener">{% else %}<div class="product-cell">{% endif %}
+                      {% if entry.image_url %}<img class="product-cell__image" src="{{ entry.image_url }}" alt="" width="52" height="65" loading="lazy">{% else %}<span class="product-cell__image product-cell__image--empty" aria-hidden="true">—</span>{% endif %}
+                      <span class="product-cell__label">
                         {{ item.display_product_name }}
                         {% if entry.product_url %}<small>عرض في المتجر <span aria-hidden="true">↗</span></small>{% endif %}
                       </span>

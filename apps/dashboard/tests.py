@@ -176,6 +176,21 @@ class DashboardPermissionTests(TestCase):
         self.assertRedirects(self.client.post(url), reverse("dashboard:data_section", args=["categories"]))
         self.assertEqual(list(coupon.categories.all()), [other])
 
+    def test_products_list_shows_primary_thumbnail_and_handles_missing_image(self):
+        self.login_authorized()
+        category = Category.objects.create(name="Tops", slug="thumbnail-tops")
+        product = Product.objects.create(name="Tee", slug="thumbnail-tee", base_sku="THUMB-TEE", price=500, category=category, status="active")
+        draft = Product.objects.create(name="Polo", slug="thumbnail-polo", base_sku="THUMB-POLO", price=500, category=category)
+        alternate = ProductImage.objects.create(product=product, image="products/thumbnail-alt.webp", sort_order=0)
+        primary = ProductImage.objects.create(product=product, image="products/thumbnail-primary.webp", sort_order=1, is_primary=True)
+
+        response = self.client.get(reverse("dashboard:products"))
+        self.assertContains(response, f'src="{primary.optimized_url}"', count=1)
+        self.assertNotContains(response, f'src="{alternate.optimized_url}"')
+        self.assertContains(response, "product-cell__image--empty", count=1)
+        self.assertContains(response, f'href="{product.get_absolute_url()}" target="_blank"')
+        self.assertContains(response, f'class="product-cell" href="{reverse("dashboard:product_edit", args=[draft.pk])}"')
+
     def test_product_delete_requires_dashboard_access_and_confirmation(self):
         category = Category.objects.create(name="Tops", slug="delete-tops")
         product = Product.objects.create(name="Tee", slug="delete-tee", base_sku="DEL-TEE", price=500, category=category, status="active")
@@ -493,7 +508,7 @@ class DashboardPermissionTests(TestCase):
         self.assertContains(response, f'src="{primary.optimized_url}"')
         self.assertContains(response, 'src="/media/products/order-photo-archived.webp"')
         self.assertNotContains(response, f'href="{archived.get_absolute_url()}"')
-        self.assertContains(response, "order-product__image--empty", count=1)
+        self.assertContains(response, "product-cell__image--empty", count=1)
 
     def test_staff_can_edit_order_customer_details(self):
         self.login_authorized()

@@ -152,7 +152,7 @@ def overview(request):
 
 @staff_required
 def products(request):
-    products_qs = Product.objects.select_related("category").annotate(stock=Sum("variants__stock_quantity"))
+    products_qs = Product.objects.select_related("category").prefetch_related("images").annotate(stock=Sum("variants__stock_quantity"))
     query = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
     if query: products_qs = products_qs.filter(Q(name__icontains=query) | Q(name_ar__icontains=query) | Q(base_sku__icontains=query) | Q(category__name__icontains=query))
