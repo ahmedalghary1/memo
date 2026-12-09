@@ -9,18 +9,19 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Count, F, Q, Sum
 from django.db import IntegrityError, transaction
 from django.db.models.functions import TruncDate
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 from django.core.paginator import Paginator
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseBadRequest
 import csv
 from .product_excel import export_products, import_products
 
 from apps.catalog.models import Category, Collection, Color, InventoryMovement, Product, ProductImage, ProductVariant, Size
 from apps.marketing.models import NewsletterSubscriber
 from apps.core.models import ContactMessage, InfoPageContent, OfferBanner, StoreSettings
-from apps.orders.models import Coupon, Order, OrderEvent
+from apps.orders.models import Coupon, Order, OrderEvent, OrderItem
 from .forms import (
     CategoryForm, CollectionForm, ColorForm, ContactMessageStatusForm, CouponForm,
     NewsletterSubscriberForm, OrderDetailsForm, OrderWorkflowForm, ProductForm as ProductDashboardForm,
@@ -205,6 +206,51 @@ def product_form(request, pk=None):
         "variant_formset": variants, "image_formset": images,
         "color_images_form": color_images,
         "available_colors": Color.objects.all(), "available_sizes": Size.objects.all(),
+    })
+
+
+@staff_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def product_delete(request, pk):
+    products = Product.objects.select_for_update() if request.method == "POST" else Product.objects.all()
+    product = get_object_or_404(products, pk=pk)
+    linked_coupons = Coupon.objects.filter(products=product)
+
+    if request.method == "POST":
+        action = request.POST.get("action", "delete")
+        if action == "archive":
+            product.status = "archived"
+            product.save(update_fields=["status", "updated_at"])
+            messages.success(request, "تمت أرشفة المنتج وإخفاؤه من المتجر.")
+            return redirect("dashboard:products")
+        if action != "delete":
+            return HttpResponseBadRequest()
+        # Wait for checkout and inventory updates before checking their references.
+        list(product.variants.order_by("pk").select_for_update().values_list("pk", flat=True))
+        list(Coupon.objects.filter(pk__in=linked_coupons).order_by("pk").select_for_update().values_list("pk", flat=True))
+
+    has_history = (
+        OrderItem.objects.filter(variant__product=product).exists()
+        or InventoryMovement.objects.filter(variant__product=product).exists()
+    )
+    # A coupon with no products or categories configured is valid storewide.
+    has_coupon = linked_coupons.filter(categories__isnull=True).exclude(
+        products__in=Product.objects.exclude(pk=pk),
+    ).exists()
+    if request.method == "POST":
+        if not (has_history or has_coupon):
+            try:
+                product.delete()
+            except ProtectedError:
+                messages.error(request, "أُضيفت سجلات مرتبطة بالمنتج. راجع خيارات الإزالة.")
+            else:
+                messages.success(request, "تم حذف المنتج.")
+                return redirect("dashboard:products")
+        return redirect("dashboard:product_delete", pk=pk)
+
+    return render(request, "dashboard/product-delete.html", {
+        "product": product, "has_history": has_history, "has_coupon": has_coupon,
     })
 
 

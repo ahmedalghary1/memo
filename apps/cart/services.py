@@ -1,4 +1,5 @@
 from decimal import Decimal
+from django.db import transaction
 from apps.catalog.models import ProductVariant
 from apps.orders.models import Coupon
 from django.utils import timezone
@@ -37,10 +38,16 @@ class Cart:
         if self.request.user.is_authenticated: CartItem.objects.filter(user=self.request.user).delete()
     def save(self):
         self._items_cache = None
-        self.session[self.SESSION_KEY] = self.data; self.session.modified = True
         if self.request.user.is_authenticated:
-            CartItem.objects.filter(user=self.request.user).exclude(variant_id__in=self.data.keys()).delete()
-            for variant_id, quantity in self.data.items(): CartItem.objects.update_or_create(user=self.request.user, variant_id=variant_id, defaults={"quantity": quantity})
+            with transaction.atomic():
+                existing_ids = ProductVariant.objects.filter(pk__in=self.data).order_by("pk").select_for_update().values_list("pk", flat=True)
+                existing_keys = {str(pk) for pk in existing_ids}
+                self.data = {key: quantity for key, quantity in self.data.items() if key in existing_keys}
+                CartItem.objects.filter(user=self.request.user).exclude(variant_id__in=self.data).delete()
+                for variant_id, quantity in self.data.items():
+                    CartItem.objects.update_or_create(user=self.request.user, variant_id=variant_id, defaults={"quantity": quantity})
+        self.session[self.SESSION_KEY] = self.data
+        self.session.modified = True
     def __iter__(self):
         if self._items_cache is not None:
             return iter(self._items_cache)

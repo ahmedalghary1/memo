@@ -127,6 +127,67 @@ class DashboardPermissionTests(TestCase):
         self.grant_dashboard()
         self.client.force_login(self.user)
 
+    def test_product_delete_requires_dashboard_access_and_confirmation(self):
+        category = Category.objects.create(name="Tops", slug="delete-tops")
+        product = Product.objects.create(name="Tee", slug="delete-tee", base_sku="DEL-TEE", price=500, category=category, status="active")
+        variant = ProductVariant.objects.create(product=product, stock_quantity=5)
+        image = ProductImage.objects.create(product=product, image="products/delete-tee.webp")
+        replacement = Product.objects.create(name="Polo", slug="keep-polo", base_sku="KEEP-POLO", price=500, category=category, status="active")
+        replacement_variant = ProductVariant.objects.create(product=replacement, stock_quantity=5)
+        url = reverse("dashboard:product_delete", args=[product.pk])
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.login_authorized()
+
+        self.assertContains(self.client.get(reverse("dashboard:products")), url)
+        self.assertContains(self.client.get(reverse("dashboard:product_edit", args=[product.pk])), url)
+        self.assertContains(self.client.get(url), "تأكيد حذف المنتج")
+        self.assertTrue(Product.objects.filter(pk=product.pk).exists())
+        self.client.post(reverse("cart:add"), {"variant_id": variant.pk})
+
+        self.assertRedirects(self.client.post(url, {"action": "delete"}), reverse("dashboard:products"))
+        self.assertFalse(Product.objects.filter(pk=product.pk).exists())
+        self.assertFalse(ProductImage.objects.filter(pk=image.pk).exists())
+        self.assertFalse(ProductVariant.objects.filter(pk=variant.pk).exists())
+        self.assertEqual(self.client.get(product.get_absolute_url()).status_code, 404)
+        self.assertRedirects(self.client.post(reverse("cart:add"), {"variant_id": replacement_variant.pk}), reverse("cart:detail"))
+        self.assertEqual(self.client.session["memo_cart"], {str(replacement_variant.pk): 1})
+
+    def test_product_with_order_history_can_be_archived_and_keeps_its_order(self):
+        self.login_authorized()
+        category = Category.objects.create(name="Tops", slug="history-tops")
+        product = Product.objects.create(name="Tee", slug="history-tee", base_sku="HISTORY-TEE", price=500, category=category, status="active")
+        variant = ProductVariant.objects.create(product=product)
+        order = Order.objects.create(subtotal=500, grand_total=500, customer_name="Buyer", customer_phone="01000000000", address_line="Street")
+        item = OrderItem.objects.create(order=order, variant=variant, product_name=product.name, variant_sku=variant.sku, unit_price=500, quantity=1, line_total=500)
+        url = reverse("dashboard:product_delete", args=[product.pk])
+
+        self.assertContains(self.client.get(url), "المنتج مرتبط بطلبات أو بحركات مخزون.")
+        self.assertRedirects(self.client.post(url, {"action": "delete"}), url)
+        product.refresh_from_db()
+        self.assertEqual(product.status, "active")
+        self.assertRedirects(self.client.post(url, {"action": "archive"}), reverse("dashboard:products"))
+        product.refresh_from_db()
+        item.refresh_from_db()
+        self.assertEqual(product.status, "archived")
+        self.assertEqual(item.variant_id, variant.pk)
+        self.assertEqual(self.client.get(product.get_absolute_url()).status_code, 404)
+
+    def test_product_delete_cannot_turn_a_product_coupon_into_a_storewide_coupon(self):
+        self.login_authorized()
+        category = Category.objects.create(name="Tops", slug="coupon-tops")
+        product = Product.objects.create(name="Tee", slug="coupon-tee", base_sku="COUPON-TEE", price=500, category=category)
+        other = Product.objects.create(name="Polo", slug="coupon-polo", base_sku="COUPON-POLO", price=500, category=category)
+        coupon = Coupon.objects.create(code="PRODUCT-ONLY", discount_type="fixed", value=50, starts_at=timezone.now(), ends_at=timezone.now() + timedelta(days=1))
+        coupon.products.add(product)
+        url = reverse("dashboard:product_delete", args=[product.pk])
+
+        self.assertRedirects(self.client.post(url), url)
+        self.assertTrue(coupon.products.filter(pk=product.pk).exists())
+        coupon.products.add(other)
+        self.assertRedirects(self.client.post(url), reverse("dashboard:products"))
+        self.assertEqual(list(coupon.products.all()), [other])
+
     def test_dashboard_has_no_django_admin_dependency(self):
         self.login_authorized()
         response = self.client.get(reverse("dashboard:overview"))

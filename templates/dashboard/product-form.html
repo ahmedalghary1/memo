@@ -2,7 +2,7 @@
 {% block title %}{{ title }} — لوحة MEMO{% endblock %}
 {% block content %}
 <div class="dash-page product-editor">
-  <div class="dash-title"><div><p>{{ label }}</p><h1>{{ title }}</h1></div><div class="dash-title-actions">{% if object.status == 'active' %}<a href="{{ object.get_absolute_url }}" target="_blank" rel="noopener">معاينة المنتج ↗</a>{% endif %}<a href="{% url 'dashboard:products' %}">العودة للمنتجات</a></div></div>
+  <div class="dash-title"><div><p>{{ label }}</p><h1>{{ title }}</h1></div><div class="dash-title-actions">{% if object.status == 'active' %}<a href="{{ object.get_absolute_url }}" target="_blank" rel="noopener">معاينة المنتج ↗</a>{% endif %}<a href="{% url 'dashboard:products' %}">العودة للمنتجات</a>{% if object %}<a class="table-action--danger" href="{% url 'dashboard:product_delete' object.pk %}">حذف المنتج</a>{% endif %}</div></div>
   <form method="post" enctype="multipart/form-data" novalidate data-product-editor>
     {% csrf_token %}
     <section class="dash-panel editor-section">

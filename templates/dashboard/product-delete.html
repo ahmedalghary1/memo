@@ -1,0 +1,30 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}حذف المنتج — لوحة MEMO{% endblock %}
+{% block content %}
+<div class="dash-page">
+  <div class="dash-title"><h1>{% if has_history or has_coupon %}أرشفة المنتج{% else %}تأكيد حذف المنتج{% endif %}</h1></div>
+  <section class="dash-panel product-delete-panel">
+    <h2>{{ product.display_name }}</h2>
+    <p><bdi>{{ product.base_sku }}</bdi></p>
+    {% if has_history or has_coupon %}
+      <p>الحذف النهائي غير متاح لهذا المنتج.</p>
+      <ul>
+        {% if has_history %}<li>المنتج مرتبط بطلبات أو بحركات مخزون.</li>{% endif %}
+        {% if has_coupon %}<li>المنتج هو الوحيد في كوبون خصم مخصص له.</li>{% endif %}
+      </ul>
+      {% if product.status == 'archived' %}<p>المنتج مؤرشف ومخفي من المتجر.</p>{% else %}<p>يمكنك أرشفته لإخفائه من المتجر مع الاحتفاظ بالسجلات المرتبطة به.</p>{% endif %}
+    {% else %}
+      <p>سيُحذف المنتج وصوره وخياراته من الكتالوج. لا يمكن التراجع عن هذا الإجراء.</p>
+    {% endif %}
+    <form method="post" class="form-actions">
+      {% csrf_token %}
+      <a href="{% url 'dashboard:products' %}">إلغاء والعودة للمنتجات</a>
+      {% if has_history or has_coupon %}
+        {% if product.status != 'archived' %}<button type="submit" name="action" value="archive" class="dash-btn">أرشفة المنتج</button>{% endif %}
+      {% else %}
+        <button type="submit" name="action" value="delete" class="dash-btn dash-btn--danger">حذف المنتج نهائيًا</button>
+      {% endif %}
+    </form>
+  </section>
+</div>
+{% endblock %}
