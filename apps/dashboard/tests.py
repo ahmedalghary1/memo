@@ -467,6 +467,34 @@ class DashboardPermissionTests(TestCase):
         self.assertTrue(saved_img.image)
         self.assertTrue(saved_img.image.storage.exists(saved_img.image.name))
 
+    def test_order_detail_shows_product_images_and_live_store_links(self):
+        self.login_authorized()
+        category = Category.objects.create(name="Tops", slug="order-photo-tops")
+        product = Product.objects.create(name="Tee", slug="order-photo-tee", base_sku="ORDER-TEE", price=500, category=category, status="active")
+        archived = Product.objects.create(name="Polo", slug="order-photo-polo", base_sku="ORDER-POLO", price=500, category=category, status="archived")
+        color = Color.objects.create(name="Black", slug="order-photo-black", hex_code="#000000")
+        variant = ProductVariant.objects.create(product=product, color=color)
+        archived_variant = ProductVariant.objects.create(product=archived)
+        primary = ProductImage.objects.create(product=product, image="products/order-photo-current.webp", is_primary=True)
+        order = Order.objects.create(subtotal=2000, grand_total=2000, customer_name="Buyer", customer_phone="01000000000", address_line="Street")
+        for name, sku, linked_variant, image in (
+            ("Purchased tee", variant.sku, variant, "/media/products/order-photo-snapshot.webp"),
+            ("Legacy tee", variant.sku, None, ""),
+            ("Archived polo", archived_variant.sku, archived_variant, "/media/products/order-photo-archived.webp"),
+            ("Missing product", "MISSING-SKU", None, ""),
+        ):
+            OrderItem.objects.create(order=order, variant=linked_variant, product_name=name, variant_sku=sku,
+                                     product_image=image, unit_price=500, quantity=1, line_total=500)
+
+        response = self.client.get(reverse("dashboard:order_detail", args=[order.order_number]))
+        store_url = product.get_absolute_url() + "?color=order-photo-black"
+        self.assertContains(response, f'href="{store_url}" target="_blank"', count=2)
+        self.assertContains(response, 'src="/media/products/order-photo-snapshot.webp"')
+        self.assertContains(response, f'src="{primary.optimized_url}"')
+        self.assertContains(response, 'src="/media/products/order-photo-archived.webp"')
+        self.assertNotContains(response, f'href="{archived.get_absolute_url()}"')
+        self.assertContains(response, "order-product__image--empty", count=1)
+
     def test_staff_can_edit_order_customer_details(self):
         self.login_authorized()
         order = Order.objects.create(

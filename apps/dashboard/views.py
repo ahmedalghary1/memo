@@ -6,12 +6,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Count, F, Prefetch, Q, Sum, prefetch_related_objects
 from django.db import IntegrityError, transaction
 from django.db.models.functions import TruncDate
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import urlencode
 from django.views.decorators.http import require_http_methods, require_POST
 from django.core.paginator import Paginator
 from django.http import HttpResponse, HttpResponseBadRequest
@@ -315,9 +316,36 @@ def orders_export(request):
 
 @staff_required
 def order_detail(request, order_number):
-    order = get_object_or_404(Order.objects.prefetch_related("items", "timeline"), order_number=order_number)
+    order_items = OrderItem.objects.select_related("variant__product__category", "variant__color")
+    order = get_object_or_404(
+        Order.objects.prefetch_related(Prefetch("items", queryset=order_items), "timeline"),
+        order_number=order_number,
+    )
+    items = list(order.items.all())
+    legacy_skus = {item.variant_sku for item in items if not item.variant_id and item.variant_sku}
+    legacy_variants = ProductVariant.objects.select_related("product__category", "color").in_bulk(legacy_skus, field_name="sku")
+    item_variants = [(item, item.variant or legacy_variants.get(item.variant_sku)) for item in items]
+    prefetch_related_objects(
+        [variant.product for item, variant in item_variants if variant and not item.product_image],
+        "images",
+    )
+
+    products = []
+    for item, variant in item_variants:
+        image_url = item.product_image
+        product_url = ""
+        if variant:
+            product = variant.product
+            if not image_url and (primary_image := product.primary_image):
+                image_url = primary_image.optimized_url
+            if product.status == "active" and product.category.is_active:
+                product_url = product.get_absolute_url()
+                if variant.is_active and variant.color_id:
+                    product_url += f"?{urlencode({'color': variant.color.slug})}"
+        products.append({"item": item, "image_url": image_url, "product_url": product_url})
+
     return render(request, "dashboard/order-detail.html", {
-        "order": order, "workflow_form": OrderWorkflowForm(instance=order),
+        "order": order, "order_products": products, "workflow_form": OrderWorkflowForm(instance=order),
         "details_form": OrderDetailsForm(instance=order),
     })
 
