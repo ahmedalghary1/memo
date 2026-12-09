@@ -10,6 +10,7 @@ urlpatterns = [
     path("", views.overview, name="overview"),
     path("products/", views.products, name="products"),
     path("products/new/", views.product_form, name="product_create"),
+    path("products/colors/new/", views.product_color_create, name="product_color_create"),
     path("products/<int:pk>/edit/", views.product_form, name="product_edit"),
     path("products/<int:pk>/delete/", views.product_delete, name="product_delete"),
     path("products/export/", views.products_export, name="products_export"),

@@ -1,0 +1,15 @@
+<div class="color-image-uploader" data-color-image-uploader{% if batch.DELETE.value %} hidden{% endif %}>
+  <div class="color-image-uploader__controls">
+    <label><span>{{ batch.color.label }}</span>{{ batch.color }}{{ batch.color.errors }}</label>
+    <label class="color-image-file"><span>{{ batch.images.label }}</span>{{ batch.images }}<strong data-file-label>اختر صورًا من جهازك</strong></label>
+    {{ batch.images.errors }}
+    {{ batch.primary_index }}{{ batch.primary_index.errors }}
+    {{ batch.hover_index }}{{ batch.hover_index.errors }}
+    <span hidden>{{ batch.DELETE }}</span>
+    <label data-batch-hover-control hidden><span>صورة الهوفر</span><select data-batch-hover><option value="">اترك الاختيار الحالي</option></select></label>
+    <button type="button" class="editor-add" data-remove-image-batch>إزالة المجموعة</button>
+  </div>
+  <div class="color-image-previews" data-image-previews>
+    <div class="color-image-empty" data-image-empty><strong>معاينة الصور</strong><small>اختر الصور ثم حدّد الصورة الرئيسية.</small></div>
+  </div>
+</div>

@@ -5,19 +5,20 @@
   <div class="dash-title"><div><p>{{ label }}</p><h1>{{ title }}</h1></div><div class="dash-title-actions">{% if object.status == 'active' %}<a href="{{ object.get_absolute_url }}" target="_blank" rel="noopener">معاينة المنتج ↗</a>{% endif %}<a href="{% url 'dashboard:products' %}">العودة للمنتجات</a>{% if object %}<a class="table-action--danger" href="{% url 'dashboard:product_delete' object.pk %}">حذف المنتج</a>{% endif %}</div></div>
   <form method="post" enctype="multipart/form-data" novalidate data-product-editor>
     {% csrf_token %}
+    {% if reselect_images %}<p class="field-error" role="alert">راجع الأخطاء، ثم أعد اختيار ملفات الصور قبل الحفظ.</p>{% endif %}
     <section class="dash-panel editor-section">
       <header><div><span class="editor-step">01</span><h2>بيانات المنتج</h2><p>المعلومات الأساسية والسعر وحالة الظهور في المتجر.</p></div></header>
       {{ form.non_field_errors }}
       <div class="entity-form-grid">{% for field in form %}{% if field.name == 'collections' %}<fieldset class="collection-picker" data-collection-picker><legend>{{ field.label }}</legend><input class="collection-picker__search" type="search" placeholder="ابحث داخل المجموعات"><div class="collection-picker__options">{{ field }}</div>{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</fieldset>{% else %}<label class="{% if field.field.widget.input_type == 'checkbox' %}check-field{% endif %}{% if field.name|slice:'-3:' == '_ar' %} arabic-translation-field{% endif %}"{% if field.name|slice:'-3:' == '_ar' %} lang="ar" dir="rtl"{% endif %}><span>{{ field.label }}</span>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>{% endif %}{% endfor %}</div>
     </section>
 
-    {% if object %}
     <section class="dash-panel editor-section" data-formset="variants">
       <header><div><span class="editor-step">02</span><h2>الألوان والمقاسات والمخزون</h2><p>اختر اللون ثم حدد كل المقاسات المتاحة له دفعة واحدة.</p></div><button class="editor-add" type="button" data-add-form>+ إضافة خيار يدويًا</button></header>
       {{ variant_formset.management_form }}{{ variant_formset.non_form_errors }}
-      {% if object.imported_quantity != None %}<p>الكمية الإجمالية في ملف الاستيراد: <strong>{{ object.imported_quantity }}</strong>. أدخل الكمية المتاحة لكل لون ومقاس أدناه.</p>{% endif %}
+      {% if object and object.imported_quantity != None %}<p>الكمية الإجمالية في ملف الاستيراد: <strong>{{ object.imported_quantity }}</strong>. أدخل الكمية المتاحة لكل لون ومقاس أدناه.</p>{% endif %}
+      <div class="editor-inline-actions"><button class="editor-add" type="button" data-open-color-dialog>+ إضافة لون جديد</button><small data-color-status role="status"></small></div>
       <div class="variant-builder" data-variant-builder>
-        <label><span>اللون</span><select class="dash-input" data-builder-color><option value="">اختر اللون أولًا</option>{% for color in available_colors %}<option value="{{ color.pk }}" data-name="{{ color.name }}">{{ color.name }}</option>{% endfor %}</select></label>
+        <label><span>اللون</span><select class="dash-input" data-builder-color><option value="">اختر اللون أولًا</option>{% for color in available_colors %}<option value="{{ color.pk }}">{{ color.localized_name }}</option>{% endfor %}</select></label>
         <details class="variant-size-picker" data-size-picker>
           <summary><span>المقاسات المتاحة</span><strong data-size-summary>اختر المقاسات</strong></summary>
           <div>{% for size in available_sizes %}<label><input type="checkbox" value="{{ size.pk }}" data-name="{{ size.name }}" data-builder-size><span>{{ size.name }}</span></label>{% empty %}<p>أضف المقاسات من قسم المقاسات أولًا.</p>{% endfor %}</div>
@@ -34,24 +35,28 @@
     </section>
 
     <section class="dash-panel editor-section" data-formset="images">
-      <header><div><span class="editor-step">03</span><h2>صور المنتج والألوان</h2><p>اختر الصورة الرئيسية وصور الهوفر التي تظهر عند مرور المؤشر على بطاقة المنتج في المتجر.</p></div><button class="editor-add" type="button" data-add-form>+ إضافة صورة منفردة</button></header>
-      <div class="color-image-uploader" data-color-image-uploader>
-        <div class="color-image-uploader__controls">
-          <label><span>{{ color_images_form.color.label }}</span>{{ color_images_form.color }}{% for error in color_images_form.color.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
-          <label class="color-image-file"><span>{{ color_images_form.images.label }}</span>{{ color_images_form.images }}<strong data-file-label>اختر حتى 4 صور أو أكثر من جهازك</strong>{% for error in color_images_form.images.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
-          {{ color_images_form.primary_index }}{% for error in color_images_form.primary_index.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
-        </div>
-        <div class="color-image-previews" data-image-previews><div class="color-image-empty" data-image-empty><span>＋</span><strong>معاينة صور اللون</strong><small>بعد اختيار الصور ستظهر هنا لتحدد الصورة الرئيسية.</small></div></div>
+      <header><div><span class="editor-step">03</span><h2>صور المنتج والألوان</h2><p>أضف مجموعة صور لكل لون، ثم احفظ المنتج مرة واحدة.</p></div><button class="editor-add" type="button" data-add-form>+ إضافة صورة منفردة</button></header>
+      <div data-image-batches>
+        {{ color_images_formset.management_form }}{{ color_images_formset.non_form_errors }}
+        <div data-batch-rows>{% for batch in color_images_formset %}{% include 'dashboard/product-image-batch.html' with batch=batch only %}{% endfor %}</div>
+        <template data-batch-template>{% include 'dashboard/product-image-batch.html' with batch=color_images_formset.empty_form only %}</template>
+        <button class="editor-add" type="button" data-add-image-batch>+ مجموعة صور للون آخر</button>
       </div>
       {{ image_formset.management_form }}{{ image_formset.non_form_errors }}
       {% if image_formset.initial_forms %}<div class="saved-images-heading"><h3>الصور المحفوظة</h3><p>حدّد «صورة هوفر المنتج» للعرض الافتراضي، و«صورة هوفر اللون» لكل لون عند اختياره. اختر صورة مختلفة عن الصورة الرئيسية.</p></div>{% endif %}
       <div class="editor-rows editor-rows--images" data-form-rows>{% for image_form in image_formset %}<div class="editor-row editor-row--image{% if image_form.instance.pk %} is-saved{% endif %}">{% for hidden in image_form.hidden_fields %}{{ hidden }}{% endfor %}<div class="editor-image-visual">{% if image_form.instance.image %}<img class="editor-thumb" src="{{ image_form.instance.optimized_url }}" alt="">{% else %}<span>صورة جديدة</span>{% endif %}{% if image_form.instance.is_primary %}<b>رئيسية</b>{% endif %}</div><div class="editor-row__fields">{% for field in image_form.visible_fields %}{% if field.name != 'DELETE' %}<label class="image-field image-field--{{ field.name }}"><span>{{ field.label }}</span>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>{% endif %}{% endfor %}</div><label class="editor-delete">{{ image_form.DELETE }} <span>حذف الصورة</span></label></div>{% endfor %}</div>
       <template data-empty-form><div class="editor-row editor-row--image"><div class="editor-row__fields">{% for field in image_formset.empty_form.visible_fields %}{% if field.name != 'DELETE' %}<label><span>{{ field.label }}</span>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</label>{% endif %}{% endfor %}</div><label class="editor-delete">{{ image_formset.empty_form.DELETE }} <span>حذف الصورة</span></label></div></template>
     </section>
-    {% else %}
-    <section class="dash-panel editor-onboarding"><strong>الخطوة التالية</strong><p>احفظ بيانات المنتج أولًا، وبعدها ستظهر هنا إدارة الألوان والمقاسات وصور كل لون.</p></section>
-    {% endif %}
-    <div class="editor-savebar"><span>{% if object %}احفظ جميع تغييرات المنتج من مكان واحد{% else %}احفظ للانتقال إلى الألوان والصور{% endif %}</span><div><a href="{% url 'dashboard:products' %}">إلغاء</a><button class="dash-btn" type="submit">حفظ المنتج</button></div></div>
+    <div class="editor-savebar"><span>احفظ بيانات المنتج وخياراته وصوره معًا</span><div><a href="{% url 'dashboard:products' %}">إلغاء</a><button class="dash-btn" type="submit">حفظ المنتج</button></div></div>
   </form>
+  <dialog class="dash-panel color-dialog" data-color-dialog aria-labelledby="quick-color-title">
+    <form method="post" action="{% url 'dashboard:product_color_create' %}" data-quick-color-form>
+      {% csrf_token %}
+      <h2 id="quick-color-title">إضافة لون جديد</h2>
+      {% for field in quick_color_form %}<label><span>{{ field.label }}</span>{{ field }}</label>{% endfor %}
+      <small class="field-error" data-color-error role="alert"></small>
+      <div class="editor-inline-actions"><button class="dash-btn" type="submit">إضافة اللون</button><button class="editor-add" type="button" data-close-color-dialog>إلغاء</button></div>
+    </form>
+  </dialog>
 </div>
 {% endblock %}

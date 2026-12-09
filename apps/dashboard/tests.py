@@ -176,6 +176,20 @@ class DashboardPermissionTests(TestCase):
         self.assertRedirects(self.client.post(url), reverse("dashboard:data_section", args=["categories"]))
         self.assertEqual(list(coupon.categories.all()), [other])
 
+    def test_products_list_counts_filtered_results_across_pages(self):
+        self.login_authorized()
+        category = Category.objects.create(name="Tops", slug="count-tops")
+        Product.objects.bulk_create([
+            Product(name=f"Tee {index}", slug=f"count-tee-{index}", base_sku=f"COUNT-TEE-{index}", price=500,
+                    category=category, status="active" if index < 26 else "draft")
+            for index in range(28)
+        ])
+        response = self.client.get(reverse("dashboard:products"), {"q": "Tee", "status": "active", "page": 2})
+        self.assertContains(response, "عدد المنتجات المطابقة <strong>26</strong>")
+        self.assertEqual(len(response.context["products"]), 1)
+        response = self.client.get(reverse("dashboard:products"), {"q": "missing-match"})
+        self.assertContains(response, "عدد المنتجات المطابقة <strong>0</strong>")
+
     def test_products_list_shows_primary_thumbnail_and_handles_missing_image(self):
         self.login_authorized()
         category = Category.objects.create(name="Tops", slug="thumbnail-tops")
@@ -451,6 +465,53 @@ class DashboardPermissionTests(TestCase):
         self.assertEqual({option["color"].pk: option["hover_image"] for option in product.card_color_options}, {
             black.pk: images[1], blue.pk: images[4],
         })
+
+    def test_new_product_saves_quick_color_options_and_multiple_image_batches(self):
+        import base64
+        from tempfile import TemporaryDirectory
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.login_authorized()
+        category = Category.objects.create(name="Tops", slug="multi-batch-tops")
+        other_color = Color.objects.create(name="Black", slug="multi-batch-black", hex_code="#000000")
+        create_url = reverse("dashboard:product_create")
+        color_url = reverse("dashboard:product_color_create")
+        editor = self.client.get(create_url)
+        self.assertContains(editor, "data-quick-color-form")
+        self.assertContains(editor, "data-add-image-batch")
+        color_data = {"quick-color-name": "Deep Blue", "quick-color-name_ar": "أزرق داكن", "quick-color-hex_code": "#262d5f"}
+        created = self.client.post(color_url, color_data)
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.json()["name"], "أزرق داكن")
+        color = Color.objects.get(pk=created.json()["id"])
+        self.assertEqual(color.slug, "deep-blue")
+        self.assertEqual(self.client.post(color_url, color_data).status_code, 409)
+
+        def upload(name):
+            data = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
+            return SimpleUploadedFile(name, data, content_type="image/png")
+
+        payload = {
+            "name": "Two Colors", "name_ar": "لونان", "slug": "two-colors", "base_sku": "TWO-COLORS",
+            "category": category.pk, "price": 500, "status": "active",
+            "variants-TOTAL_FORMS": 1, "variants-INITIAL_FORMS": 0,
+            "variants-0-color": color.pk, "variants-0-stock_quantity": 4, "variants-0-is_active": "on",
+            "variants-0-low_stock_threshold": 3,
+            "images-TOTAL_FORMS": 0, "images-INITIAL_FORMS": 0,
+            "batch-TOTAL_FORMS": 2, "batch-INITIAL_FORMS": 0,
+            "batch-0-color": color.pk, "batch-0-images": [upload("blue-front.png"), upload("blue-back.png")],
+            "batch-0-primary_index": 1, "batch-0-hover_index": 0,
+            "batch-1-color": other_color.pk, "batch-1-images": [upload("black-front.png")],
+        }
+        with TemporaryDirectory() as media, self.settings(MEDIA_ROOT=media):
+            response = self.client.post(create_url, payload)
+            product = Product.objects.get(slug="two-colors")
+            self.assertRedirects(response, reverse("dashboard:product_edit", args=[product.pk]))
+            self.assertTrue(product.variants.filter(color=color, stock_quantity=4).exists())
+            self.assertEqual(product.images.count(), 3)
+            self.assertEqual(product.images.get(color=color, is_primary=True).image.name, "products/blue-back.webp")
+            self.assertTrue(product.images.filter(color=color, is_color_hover=True).exists())
+            self.assertTrue(product.images.filter(color=other_color, is_primary=True).exists())
 
     def test_product_editor_saves_batch_images_properly(self):
         import base64

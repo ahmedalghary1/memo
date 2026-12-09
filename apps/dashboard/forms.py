@@ -2,7 +2,9 @@ from django import forms
 from django.contrib.auth.models import Permission, User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.forms import BaseInlineFormSet, inlineformset_factory
+from django.core.validators import RegexValidator
+from django.forms import BaseFormSet, BaseInlineFormSet, formset_factory, inlineformset_factory
+from django.utils.text import slugify
 
 from apps.catalog.models import Category, Collection, Color, Product, ProductImage, ProductVariant, Size
 from apps.marketing.models import NewsletterSubscriber
@@ -167,6 +169,23 @@ class ColorForm(DashboardModelForm):
         self.fields["name"].label = "اسم اللون بالإنجليزية"
 
 
+class QuickColorForm(ColorForm):
+    class Meta(ColorForm.Meta):
+        fields = ("name", "name_ar", "hex_code")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["hex_code"].initial = "#000000"
+        self.fields["hex_code"].validators.append(RegexValidator(r"^#[0-9a-fA-F]{6}\Z", "اختر درجة لون صالحة."))
+
+    def clean_name(self):
+        name = self.cleaned_data["name"]
+        self.instance.slug = slugify(name, allow_unicode=True)[:Color._meta.get_field("slug").max_length].rstrip("-")
+        if not self.instance.slug:
+            raise ValidationError("أدخل اسمًا يحتوي على حروف أو أرقام.")
+        return name
+
+
 class SizeForm(DashboardModelForm):
     class Meta:
         model = Size
@@ -287,14 +306,40 @@ class ProductColorImagesUploadForm(forms.Form):
     color = forms.ModelChoiceField(label="لون الصور", queryset=Color.objects.all(), required=False, empty_label="عام / كل الألوان")
     images = MultipleImageField(label="صور اللون", required=False)
     primary_index = forms.IntegerField(required=False, min_value=0, widget=forms.HiddenInput)
+    hover_index = forms.IntegerField(required=False, min_value=0, widget=forms.HiddenInput)
 
     def clean(self):
         cleaned = super().clean()
         images = cleaned.get("images") or []
-        primary_index = cleaned.get("primary_index")
-        if images and primary_index is not None and primary_index >= len(images):
-            self.add_error("primary_index", "اختيار الصورة الرئيسية غير صالح.")
+        primary_index = cleaned.get("primary_index") or 0
+        hover_index = cleaned.get("hover_index")
+        if images:
+            if primary_index >= len(images):
+                self.add_error("primary_index", "اختيار الصورة الرئيسية غير صالح.")
+            if hover_index is not None and (hover_index >= len(images) or hover_index == primary_index):
+                self.add_error("hover_index", "اختر صورة هوفر مختلفة عن الصورة الرئيسية.")
         return cleaned
+
+
+class BaseProductColorImagesFormSet(BaseFormSet):
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        seen = set()
+        for form in self.forms:
+            cleaned = form.cleaned_data
+            if cleaned.get("DELETE") or not cleaned.get("images"):
+                continue
+            color = cleaned.get("color")
+            if color in seen:
+                form.add_error("color", "استخدم مجموعة صور واحدة لكل لون.")
+            seen.add(color)
+
+
+ProductColorImagesFormSet = formset_factory(
+    ProductColorImagesUploadForm, formset=BaseProductColorImagesFormSet, extra=1, can_delete=True,
+)
 
 
 ProductVariantFormSet = inlineformset_factory(

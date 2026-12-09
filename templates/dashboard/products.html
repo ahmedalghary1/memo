@@ -10,6 +10,7 @@
     <small>يتم تخطي الأكواد الموجودة. بعد الاستيراد افتح «تعديل» لإضافة الألوان والصور وتحديد المخزون قبل النشر.</small>
   </form>
   <form class="dash-filters" method="get"><label><span class="sr-only">البحث</span><input name="q" value="{{ query }}" placeholder="اسم المنتج أو الكود أو الفئة"></label><label><span class="sr-only">حالة المنتج</span><select name="status"><option value="">كل الحالات</option>{% for value,label in statuses %}<option value="{{ value }}" {% if active_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button type="submit">بحث</button>{% if query or active_status %}<a href="{% url 'dashboard:products' %}">مسح</a>{% endif %}</form>
+  <p class="dash-result-count">{% if query or active_status %}عدد المنتجات المطابقة{% else %}إجمالي المنتجات{% endif %} <strong>{{ page_obj.paginator.count }}</strong></p>
   <section class="dash-panel">
     <div class="table-wrap"><table>
       <thead><tr><th>المنتج</th><th>الكود</th><th>الفئة</th><th>السعر</th><th>المخزون</th><th>الحالة</th><th>إجراء</th></tr></thead>

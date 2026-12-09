@@ -130,3 +130,8 @@ body .error-page .btn.btn--light:hover { color: var(--color-secondary); backgrou
 @media (hover: hover) {
   .product-card:hover .product-card__media:not(:hover) .product-card__secondary { opacity: 0; }
 }
+
+@media (max-width: 767px) {
+  .shop-toolbar { height: auto; min-height: 58px; flex-wrap: wrap; padding-block: 8px; }
+  .shop-toolbar .results-count { display: block; flex: 0 0 100%; order: 3; }
+}

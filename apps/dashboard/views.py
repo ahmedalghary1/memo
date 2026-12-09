@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, F, Prefetch, Q, Sum, prefetch_related_objects
+from django.db.models import Count, F, Max, Prefetch, Q, Sum, prefetch_related_objects
 from django.db import IntegrityError, transaction
 from django.db.models.functions import TruncDate
 from django.db.models.deletion import ProtectedError
@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.http import urlencode
 from django.views.decorators.http import require_http_methods, require_POST
 from django.core.paginator import Paginator
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 import csv
 from .product_excel import export_products, import_products
 
@@ -27,7 +27,7 @@ from .forms import (
     CategoryForm, CollectionForm, ColorForm, ContactMessageStatusForm, CouponForm,
     NewsletterSubscriberForm, OrderDetailsForm, OrderWorkflowForm, ProductForm as ProductDashboardForm,
     ProductImageForm, ProductVariantForm, SizeForm, StoreSettingsForm, TeamMemberForm,
-    OfferBannerForm, InfoPageContentForm, ProductColorImagesUploadForm, ProductImageFormSet, ProductVariantFormSet,
+    OfferBannerForm, InfoPageContentForm, ProductColorImagesFormSet, ProductImageFormSet, ProductVariantFormSet, QuickColorForm,
 )
 
 
@@ -157,55 +157,107 @@ def products(request):
     status = request.GET.get("status", "")
     if query: products_qs = products_qs.filter(Q(name__icontains=query) | Q(name_ar__icontains=query) | Q(base_sku__icontains=query) | Q(category__name__icontains=query))
     if status in dict(Product.STATUS): products_qs = products_qs.filter(status=status)
-    page_obj = Paginator(products_qs, 25).get_page(request.GET.get("page"))
+    page_obj = Paginator(products_qs.order_by("-created_at", "-pk"), 25).get_page(request.GET.get("page"))
     return render(request, "dashboard/products.html", {"products": page_obj, "page_obj": page_obj, "query": query, "active_status": status, "statuses": Product.STATUS})
+
+
+@staff_required
+@require_POST
+def product_color_create(request):
+    form = QuickColorForm(request.POST, prefix="quick-color")
+    if not form.is_valid():
+        return JsonResponse({"errors": form.errors.get_json_data()}, status=400)
+    try:
+        with transaction.atomic():
+            color = form.save()
+    except IntegrityError:
+        return JsonResponse({"errors": {"name": [{"message": "يوجد لون بهذا الاسم بالفعل. اختره من قائمة الألوان."}]}}, status=409)
+    return JsonResponse({"id": color.pk, "name": color.localized_name}, status=201)
+
+
+def product_image_batches(request):
+    if request.method != "POST":
+        return ProductColorImagesFormSet(prefix="batch")
+    if "batch-TOTAL_FORMS" in request.POST:
+        return ProductColorImagesFormSet(request.POST, request.FILES, prefix="batch")
+    if "batch-images" in request.FILES or "batch-color" in request.POST:
+        # Accept the single upload group from editors open before the update.
+        data = request.POST.copy()
+        data.update({"batch-TOTAL_FORMS": "1", "batch-INITIAL_FORMS": "0"})
+        for field in ("color", "primary_index"):
+            data[f"batch-0-{field}"] = data.get(f"batch-{field}", "")
+        files = request.FILES.copy()
+        files.setlist("batch-0-images", files.getlist("batch-images"))
+        return ProductColorImagesFormSet(data, files, prefix="batch")
+    return ProductColorImagesFormSet(prefix="batch")
+
+
+def save_product_image_batches(product, batches):
+    batches = [batch for batch in batches if batch.get("images") and not batch.get("DELETE")]
+    if not batches:
+        return
+    sort_order = product.images.aggregate(last=Max("sort_order"))["last"] or 0
+    caption_limit = ProductImage._meta.get_field("alt_text").max_length
+    for batch in batches:
+        color = batch.get("color")
+        primary_index = batch.get("primary_index") or 0
+        hover_index = batch.get("hover_index")
+        if color:
+            product.images.filter(color=color, is_primary=True).update(is_primary=False)
+        if hover_index is not None:
+            if color:
+                product.images.filter(color=color, is_color_hover=True).update(is_color_hover=False)
+            else:
+                product.images.filter(is_product_hover=True).update(is_product_hover=False)
+        color_suffix = f" - {color.name}" if color else ""
+        color_suffix_ar = f" - {color.name_ar or color.name}" if color else ""
+        for index, image in enumerate(batch["images"]):
+            sort_order += 1
+            product.images.create(
+                color=color, image=image, sort_order=sort_order,
+                alt_text=f"{product.name}{color_suffix} - {index + 1}"[:caption_limit],
+                alt_text_ar=f"{product.name_ar or product.name}{color_suffix_ar} - {index + 1}"[:caption_limit],
+                is_primary=index == primary_index,
+                is_product_hover=color is None and index == hover_index,
+                is_color_hover=color is not None and index == hover_index,
+            )
 
 
 @staff_required
 @transaction.atomic
 def product_form(request, pk=None):
-    products = Product.objects.select_for_update() if request.method == "POST" else Product.objects.all()
-    product = get_object_or_404(products, pk=pk) if pk else None
-    form = ProductDashboardForm(request.POST or None, instance=product)
-    variants = ProductVariantFormSet(request.POST or None, instance=product, prefix="variants") if product else None
-    images = ProductImageFormSet(request.POST or None, request.FILES or None, instance=product, prefix="images") if product else None
-    color_images = ProductColorImagesUploadForm(request.POST or None, request.FILES or None, prefix="batch") if product else None
-    if request.method == "POST":
-        valid_related = not product or (variants.is_valid() and images.is_valid() and color_images.is_valid())
-        if form.is_valid() and valid_related:
+    is_post = request.method == "POST"
+    products = Product.objects.select_for_update() if is_post else Product.objects.all()
+    product = get_object_or_404(products, pk=pk) if pk else Product()
+    form = ProductDashboardForm(request.POST if is_post else None, instance=product)
+    variants = ProductVariantFormSet(
+        request.POST if is_post and (pk or "variants-TOTAL_FORMS" in request.POST) else None,
+        instance=product, prefix="variants",
+    )
+    bind_images = is_post and (pk or "images-TOTAL_FORMS" in request.POST)
+    images = ProductImageFormSet(
+        request.POST if bind_images else None, request.FILES if bind_images else None,
+        instance=product, prefix="images",
+    )
+    color_images = product_image_batches(request)
+    if is_post:
+        valid_product = form.is_valid()
+        related = [formset for formset in (variants, images, color_images) if formset.is_bound]
+        valid_related = all([formset.is_valid() for formset in related])
+        if valid_product and valid_related:
             product = form.save()
-            if variants and images:
-                variants.save()
-                images.save()
-                uploaded = color_images.cleaned_data.get("images") or []
-                upload_color = color_images.cleaned_data.get("color")
-                primary_index = color_images.cleaned_data.get("primary_index")
-                if uploaded:
-                    if primary_index is None:
-                        primary_index = 0
-                    if upload_color:
-                        ProductImage.objects.filter(product=product, color=upload_color, is_primary=True).update(is_primary=False)
-                    start_order = product.images.order_by("-sort_order").values_list("sort_order", flat=True).first() or 0
-                    for index, img_file in enumerate(uploaded):
-                        color_suffix = f" - {upload_color.name}" if upload_color else ""
-                        color_suffix_ar = f" - {upload_color.name_ar or upload_color.name}" if upload_color else ""
-                        pi = ProductImage(
-                            product=product,
-                            color=upload_color,
-                            alt_text=f"{product.name}{color_suffix} - {index + 1}".strip(),
-                            alt_text_ar=f"{product.name_ar or product.name}{color_suffix_ar} - {index + 1}".strip(),
-                            sort_order=start_order + index + 1,
-                            is_primary=(index == primary_index),
-                        )
-                        pi.image.save(img_file.name, img_file, save=False)
-                        pi.save()
+            for formset in (variants, images):
+                if formset.is_bound:
+                    formset.save()
+            if color_images.is_bound:
+                save_product_image_batches(product, color_images.cleaned_data)
             messages.success(request, "تم حفظ المنتج وألوانه ومقاساته وصوره بنجاح.")
             return redirect("dashboard:product_edit", pk=product.pk)
     return render(request, "dashboard/product-form.html", {
-        "form": form, "title": "تعديل المنتج" if product else "منتج جديد", "label": "PRODUCT EDITOR",
-        "cancel_url": "dashboard:products", "multipart": True, "object": product,
+        "form": form, "title": "تعديل المنتج" if pk else "منتج جديد", "label": "PRODUCT EDITOR",
+        "object": product if pk else None, "reselect_images": is_post and bool(request.FILES),
         "variant_formset": variants, "image_formset": images,
-        "color_images_form": color_images,
+        "color_images_formset": color_images, "quick_color_form": QuickColorForm(prefix="quick-color"),
         "available_colors": Color.objects.all(), "available_sizes": Size.objects.all(),
     })
 
