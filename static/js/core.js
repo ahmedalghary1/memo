@@ -163,7 +163,7 @@ qsa('.product-card').forEach(card=>{
   const secondary = qs('.product-card__secondary', card);
   const swatches = qsa('[data-card-swatch]', card);
   const links = qsa('[data-card-link]', card);
-  function selectColor(swatch, animate = false) {
+  function selectColor(swatch, {animate = false, useProductHover = false} = {}) {
     const {color, image: primaryUrl, alt, hoverImage} = swatch.dataset;
     for (const button of swatches) {
       button.classList.toggle('is-active', button === swatch);
@@ -178,9 +178,11 @@ qsa('.product-card').forEach(card=>{
       image.alt = alt || '';
     }
     if (secondary) {
-      if (hoverImage) secondary.src = hoverImage;
+      const productHover = secondary.dataset.productHover;
+      const hoverUrl = useProductHover && productHover && productHover !== primaryUrl ? productHover : hoverImage;
+      if (hoverUrl) secondary.src = hoverUrl;
       else secondary.removeAttribute('src');
-      secondary.hidden = !hoverImage;
+      secondary.hidden = !hoverUrl;
     }
     for (const link of links) {
       const url = new URL(link.href);
@@ -189,12 +191,13 @@ qsa('.product-card').forEach(card=>{
     }
   }
   for (const swatch of swatches) {
-    swatch.addEventListener('click', () => selectColor(swatch, true));
+    swatch.addEventListener('click', () => selectColor(swatch, {animate: true}));
   }
-  const initial = swatches.find(button => button.hasAttribute('data-filter-match'))
+  const filtered = swatches.find(button => button.hasAttribute('data-filter-match'));
+  const initial = filtered
     || swatches.find(button => button.dataset.image === image?.getAttribute('src'))
     || swatches[0];
-  if (initial) selectColor(initial);
+  if (initial) selectColor(initial, {useProductHover: !filtered});
 });
 
 qsa('.toast').forEach(toast=>{

@@ -230,11 +230,14 @@ class Product(TimeStamped):
         images = list(self.images.all())
         return next((image for image in images if image.is_primary), images[0] if images else None)
     @property
+    def product_hover_image(self):
+        return next((image for image in self.images.all() if image.is_product_hover), None)
+
+    @property
     def secondary_image(self):
         primary = self.primary_image
-        if not primary:
-            return None
-        return next((image for image in self.images.all() if image.pk != primary.pk), None)
+        images = [image for image in self.images.all() if image != primary]
+        return next((image for image in images if image.is_product_hover), images[0] if images else None)
     @property
     def card_color_options(self):
         """Return each active colour with the best matching card image."""
@@ -248,7 +251,11 @@ class Product(TimeStamped):
             seen.add(variant.color_id)
             color_images = [image for image in images if image.color_id == variant.color_id]
             image = next((item for item in color_images if item.is_primary), color_images[0] if color_images else fallback)
-            hover_image = next((item for item in color_images if item != image), None)
+            alternate_images = [item for item in color_images if item != image]
+            hover_image = next(
+                (item for item in alternate_images if item.is_color_hover),
+                alternate_images[0] if alternate_images else None,
+            )
             if not color_images:
                 hover_image = next((item for item in images if item != image and not item.color_id), None)
             options.append({"color": variant.color, "image": image, "hover_image": hover_image})
@@ -268,7 +275,15 @@ class ProductImage(models.Model):
     alt_text_ar = models.CharField(max_length=220, blank=True, verbose_name="وصف الصورة بالعربية")
     sort_order = models.PositiveIntegerField(default=0)
     is_primary = models.BooleanField(default=False)
-    class Meta: ordering = ["sort_order", "id"]
+    is_product_hover = models.BooleanField(default=False, verbose_name="صورة هوفر المنتج")
+    is_color_hover = models.BooleanField(default=False, verbose_name="صورة هوفر اللون")
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["product"], condition=models.Q(is_product_hover=True), name="one_product_hover_image"),
+            models.UniqueConstraint(fields=["product", "color"], condition=models.Q(is_color_hover=True), name="one_color_hover_image"),
+        ]
     @property
     def optimized_url(self): return optimized_image_url(self.image)
     @property

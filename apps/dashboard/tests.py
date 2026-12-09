@@ -268,6 +268,65 @@ class DashboardPermissionTests(TestCase):
         self.assertTrue(ProductVariant.objects.filter(product=product, color=color, size=size, stock_quantity=7).exists())
         self.assertTrue(ProductImage.objects.filter(product=product, color=color, alt_text="Black tee", alt_text_ar="تيشيرت أسود").exists())
 
+    def test_product_editor_saves_and_replaces_product_and_color_hover_images(self):
+        self.login_authorized()
+        category = Category.objects.create(name="Tops", slug="hover-tops")
+        product = Product.objects.create(name="Tee", slug="hover-tee", base_sku="HOVER-TEE", price=500, category=category, status="active")
+        black = Color.objects.create(name="Black", slug="hover-black", hex_code="#000000")
+        blue = Color.objects.create(name="Blue", slug="hover-blue", hex_code="#0000ff")
+        for color in (black, blue):
+            ProductVariant.objects.create(product=product, color=color, stock_quantity=5)
+        images = [
+            ProductImage.objects.create(product=product, image=f"products/{name}.webp", color=color, is_primary=primary)
+            for name, color, primary in (
+                ("hover-front", black, True), ("hover-black-back", black, False),
+                ("hover-black-side", black, False), ("hover-blue-front", blue, True),
+                ("hover-blue-back", blue, False), ("hover-general", None, False),
+            )
+        ]
+        self.assertEqual(product.secondary_image, images[1])
+        url = reverse("dashboard:product_edit", args=[product.pk])
+        editor = self.client.get(url)
+        self.assertContains(editor, "صورة هوفر المنتج")
+        self.assertContains(editor, "صورة هوفر اللون")
+        payload = {
+            "name": product.name, "slug": product.slug, "base_sku": product.base_sku,
+            "category": category.pk, "price": "500", "status": "active",
+            "variants-TOTAL_FORMS": "2", "variants-INITIAL_FORMS": "2",
+            "images-TOTAL_FORMS": len(images), "images-INITIAL_FORMS": len(images),
+            "images-2-is_color_hover": "on", "images-4-is_color_hover": "on", "images-5-is_product_hover": "on",
+        }
+        for index, variant in enumerate(product.variants.all()):
+            payload.update({
+                f"variants-{index}-id": variant.pk, f"variants-{index}-color": variant.color_id,
+                f"variants-{index}-stock_quantity": 5, f"variants-{index}-low_stock_threshold": 3,
+                f"variants-{index}-is_active": "on",
+            })
+        for index, image in enumerate(images):
+            payload.update({
+                f"images-{index}-id": image.pk, f"images-{index}-color": image.color_id or "",
+                f"images-{index}-sort_order": 0, f"images-{index}-is_primary": "on" if image.is_primary else "",
+            })
+
+        self.assertRedirects(self.client.post(url, payload), url)
+        self.assertEqual(product.secondary_image, images[5])
+        card = self.client.get(category.get_absolute_url())
+        self.assertContains(card, f'data-product-hover="{images[5].optimized_url}"')
+        for image in (images[2], images[4]):
+            self.assertContains(card, f'data-hover-image="{image.optimized_url}"')
+
+        payload["images-1-is_color_hover"] = "on"
+        response = self.client.post(url, payload)
+        self.assertContains(response, "اختر صورة هوفر واحدة لهذا اللون.")
+        payload.pop("images-2-is_color_hover")
+        payload.pop("images-5-is_product_hover")
+        payload["images-1-is_product_hover"] = "on"
+        self.assertRedirects(self.client.post(url, payload), url)
+        self.assertEqual(product.secondary_image, images[1])
+        self.assertEqual({option["color"].pk: option["hover_image"] for option in product.card_color_options}, {
+            black.pk: images[1], blue.pk: images[4],
+        })
+
     def test_product_editor_saves_batch_images_properly(self):
         import base64
         from django.core.files.uploadedfile import SimpleUploadedFile

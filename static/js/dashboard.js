@@ -89,6 +89,24 @@ document.querySelectorAll('[data-formset]').forEach(section=>{
     if(!event.target.matches('input[name$="-DELETE"]'))return;
     event.target.closest('.editor-row')?.classList.toggle('is-deleted',event.target.checked);
   });
+  if(section.dataset.formset==='images'){
+    const colorField='[name$="-color"]';
+    const productHoverField='[name$="-is_product_hover"]';
+    const colorHoverField='[name$="-is_color_hover"]';
+    rows.addEventListener('change',event=>{
+      const field=event.target;
+      if(!field.matches(`${productHoverField},${colorHoverField},${colorField}`))return;
+      const row=field.closest('.editor-row');
+      const color=row.querySelector(colorField).value;
+      if(field.matches(colorField) && !color)row.querySelector(colorHoverField).checked=false;
+      const selector=field.matches(productHoverField) ? productHoverField : colorHoverField;
+      if(!row.querySelector(selector).checked)return;
+      rows.querySelectorAll('.editor-row').forEach(other=>{
+        if(other===row || (selector===colorHoverField && other.querySelector(colorField).value!==color))return;
+        other.querySelector(selector).checked=false;
+      });
+    });
+  }
   const builder=section.querySelector('[data-variant-builder]');
   if(builder){
     const color=builder.querySelector('[data-builder-color]'),sizePicker=builder.querySelector('[data-size-picker]'),sizes=[...builder.querySelectorAll('[data-builder-size]')],summary=builder.querySelector('[data-size-summary]'),stock=builder.querySelector('[data-builder-stock]'),message=builder.querySelector('[data-builder-message]');

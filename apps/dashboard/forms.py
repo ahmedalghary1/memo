@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.models import Permission, User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.forms import inlineformset_factory
+from django.forms import BaseInlineFormSet, inlineformset_factory
 
 from apps.catalog.models import Category, Collection, Color, Product, ProductImage, ProductVariant, Size
 from apps.marketing.models import NewsletterSubscriber
@@ -224,6 +224,50 @@ class ProductImageForm(DashboardModelForm):
         return cleaned
 
 
+class ProductEditorImageForm(ProductImageForm):
+    class Meta(ProductImageForm.Meta):
+        fields = ProductImageForm.Meta.fields + ("is_product_hover", "is_color_hover")
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("is_color_hover") and not cleaned.get("color"):
+            self.add_error("is_color_hover", "اختر لون الصورة أولًا.")
+        elif cleaned.get("is_color_hover") and cleaned.get("is_primary"):
+            self.add_error("is_color_hover", "اختر صورة مختلفة عن الصورة الرئيسية لهذا اللون.")
+        return cleaned
+
+
+class ProductEditorImageFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        product_hover_selected = False
+        color_hovers = set()
+        for form in self.forms:
+            cleaned = form.cleaned_data
+            if not cleaned or cleaned.get("DELETE"):
+                continue
+            if cleaned.get("is_product_hover"):
+                if product_hover_selected:
+                    form.add_error("is_product_hover", "اختر صورة هوفر واحدة للمنتج.")
+                product_hover_selected = True
+            if cleaned.get("is_color_hover"):
+                color = cleaned["color"]
+                if color in color_hovers:
+                    form.add_error("is_color_hover", "اختر صورة هوفر واحدة لهذا اللون.")
+                color_hovers.add(color)
+
+    def save(self, commit=True):
+        if commit:
+            # Release selections before saving to allow swaps in either row order.
+            changed_ids = [
+                form.instance.pk for form in self.initial_forms
+                if {"is_product_hover", "is_color_hover", "color", "DELETE"}.intersection(form.changed_data)
+            ]
+            if changed_ids:
+                self.get_queryset().filter(pk__in=changed_ids).update(is_product_hover=False, is_color_hover=False)
+        return super().save(commit=commit)
+
+
 class MultipleImageInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
@@ -257,7 +301,7 @@ ProductVariantFormSet = inlineformset_factory(
     Product, ProductVariant, form=ProductVariantForm, extra=1, can_delete=True,
 )
 ProductImageFormSet = inlineformset_factory(
-    Product, ProductImage, form=ProductImageForm, extra=1, can_delete=True,
+    Product, ProductImage, form=ProductEditorImageForm, formset=ProductEditorImageFormSet, extra=1, can_delete=True,
 )
 
 

@@ -1,6 +1,9 @@
 from django.contrib import admin
 from .models import Category, Collection, Color, InventoryMovement, Product, ProductImage, ProductVariant, Size
-class ProductImageInline(admin.TabularInline): model = ProductImage; extra = 0
+class ProductImageInline(admin.TabularInline):
+    model = ProductImage
+    extra = 0
+    exclude = ("is_product_hover", "is_color_hover")
 class ProductVariantInline(admin.TabularInline): model = ProductVariant; extra = 0
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -28,6 +31,7 @@ class ProductVariantAdmin(admin.ModelAdmin):
 
 @admin.register(ProductImage)
 class ProductImageAdmin(admin.ModelAdmin):
+    exclude = ("is_product_hover", "is_color_hover")
     list_display = ("product", "alt_text", "sort_order", "is_primary")
     list_filter = ("is_primary",)
     search_fields = ("product__name", "alt_text")

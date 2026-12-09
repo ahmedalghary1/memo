@@ -1,14 +1,77 @@
-{% load ui_tags %}<article class="product-card">
+{% load ui_tags %}
+{% with title=product.display_name url=product.get_absolute_url discount=product.discount_percent %}
+<article class="product-card">
   <div class="product-card__media">
-    <a href="{{ product.get_absolute_url }}" data-card-link>
-      {% with img=product.primary_image second=product.secondary_image %}
-        {% if img %}<img class="product-card__primary" src="{{ img.optimized_url }}" alt="{{ img.localized_alt_text }}" width="800" height="1000" loading="lazy" data-card-image>{% else %}<div class="image-fallback"><span>MEMO</span></div>{% endif %}
-        {% if second %}<img class="product-card__secondary" src="{{ second.optimized_url }}" alt="" width="800" height="1000" loading="lazy">{% endif %}
+    <a class="product-card__photo" href="{{ url }}" aria-label="{{ title }}" data-card-link>
+      {% with img=product.primary_image second=product.secondary_image product_hover=product.product_hover_image %}
+        {% if img %}
+          <img class="product-card__primary" src="{{ img.optimized_url }}" alt="{{ img.localized_alt_text }}" width="800" height="1000" loading="lazy" data-card-image>
+          <img class="product-card__secondary"{% if second %} src="{{ second.optimized_url }}"{% else %} hidden{% endif %}{% if product_hover %} data-product-hover="{{ product_hover.optimized_url }}"{% endif %} alt="" width="800" height="1000" loading="lazy">
+        {% else %}
+          <div class="image-fallback" aria-hidden="true"><span>MEMO</span></div>
+        {% endif %}
       {% endwith %}
-      <span class="product-card__cta">{% if request.LANGUAGE_CODE == 'ar' %}عرض التفاصيل{% else %}{{ "View details"|ui_text }}{% endif %}</span>
     </a>
-    {% if not product.in_stock %}<span class="badge badge--muted">{% if request.LANGUAGE_CODE == "ar" %}نفد المخزون{% else %}{{ "Sold out"|ui_text }}{% endif %}</span>{% elif product.new_arrival %}<span class="badge">{% if request.LANGUAGE_CODE == "ar" %}جديد{% else %}{{ "New"|ui_text }}{% endif %}</span>{% elif product.discount_percent %}<span class="badge">−{{ product.discount_percent }}%</span>{% endif %}
-    <form action="{% url 'wishlist:toggle' product.pk %}" method="post" class="wish-form">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="icon-btn{% if product.pk in wishlist_product_ids %} is-active{% endif %}" type="submit" aria-pressed="{% if product.pk in wishlist_product_ids %}true{% else %}false{% endif %}"><span class="sr-only">{% if product.pk in wishlist_product_ids %}{{ "Remove"|ui_text }}{% else %}{{ "Save"|ui_text }}{% endif %} {{ product.display_name }}</span><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.9-8.6a5.5 5.5 0 0 0-.1-7.8Z"/></svg></button></form>
+
+    <div class="product-card__badges">
+      {% if not product.in_stock %}
+        <span class="product-card__badge product-card__badge--sold-out">{{ "Sold out"|ui_text }}</span>
+      {% else %}
+        {% if discount %}<span class="product-card__badge product-card__badge--sale"><bdi>−{{ discount }}%</bdi></span>{% endif %}
+        {% if product.new_arrival %}<span class="product-card__badge">{{ "New"|ui_text }}</span>{% endif %}
+      {% endif %}
+    </div>
+
+    <form action="{% url 'wishlist:toggle' product.pk %}" method="post" class="wish-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="icon-btn{% if product.pk in wishlist_product_ids %} is-active{% endif %}" type="submit" aria-pressed="{% if product.pk in wishlist_product_ids %}true{% else %}false{% endif %}">
+        <span class="sr-only">{{ "Save"|ui_text }} {{ title }}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.9-8.6a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+      </button>
+    </form>
+
+    <button type="button" class="product-card__photo-toggle" data-card-photo-toggle aria-pressed="false" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}عرض الصورة الثانية{% else %}Show second photo{% endif %}" hidden>
+      <bdi aria-hidden="true"><span data-card-photo-number>1</span> / 2</bdi>
+    </button>
   </div>
-  <div class="product-card__info"><div><small class="product-card__category">{{ product.category.localized_name }}</small><h3><a href="{{ product.get_absolute_url }}" data-card-link>{{ product.display_name }}</a></h3><div class="swatches" aria-label="{% if request.LANGUAGE_CODE == "ar" %}الألوان المتاحة{% else %}Available colors{% endif %}">{% for option in product.card_color_options %}<button type="button" title="{{ option.color.localized_name }}" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}عرض {{ option.color.localized_name }}{% else %}Show {{ option.color.localized_name }}{% endif %}" style="--swatch:{{ option.color.hex_code }}{% if option.color.swatch_image %};--swatch-image:url('{{ option.color.swatch_image.url }}'){% endif %}" data-card-swatch data-label="{{ option.color.localized_name }}" data-color="{{ option.color.slug }}" {% if option.color.slug in selected_colors %}data-filter-match{% endif %} {% if option.hover_image %}data-hover-image="{{ option.hover_image.optimized_url }}"{% endif %} {% if option.image %}data-image="{{ option.image.optimized_url }}" data-alt="{{ option.image.localized_alt_text }}"{% endif %}><span></span></button>{% endfor %}</div><small data-card-color-label aria-live="polite"></small></div><p class="price">{{ product.price|floatformat:"-2" }} {{ "EGP"|ui_text }} {% if product.compare_at_price > product.price %}<del>{{ product.compare_at_price|floatformat:"-2" }} {{ "EGP"|ui_text }}</del>{% endif %}</p></div>
+
+  <div class="product-card__info">
+    <div>
+      <small class="product-card__category">{{ product.category.localized_name }}</small>
+      <h3>{{ title }}</h3>
+      <p class="price{% if discount %} price--sale{% endif %}">
+        <span class="product-card__price-current">{{ product.price|floatformat:"-2" }} {{ "EGP"|ui_text }}</span>
+        {% if product.compare_at_price > product.price %}<del>{{ product.compare_at_price|floatformat:"-2" }} {{ "EGP"|ui_text }}</del>{% endif %}
+      </p>
+    </div>
+
+    {% with options=product.card_color_options %}
+      {% if options %}
+        <div class="product-card__colors">
+          <div class="swatches" role="group" aria-label="{% if request.LANGUAGE_CODE == 'ar' %}الألوان المتاحة{% else %}Available colors{% endif %}">
+            {% for option in options %}
+              {% with color=option.color %}
+                <button type="button" title="{{ color.localized_name }}" aria-label="{{ color.localized_name }}" aria-pressed="false"
+                        style="--swatch:{{ color.hex_code }}{% if color.swatch_image %};--swatch-image:url('{{ color.swatch_image.url }}'){% endif %}"
+                        data-card-swatch data-label="{{ color.localized_name }}" data-color="{{ color.slug }}"
+                        {% if color.slug in selected_colors %}data-filter-match{% endif %}
+                        {% if option.hover_image %}data-hover-image="{{ option.hover_image.optimized_url }}"{% endif %}
+                        {% if option.image %}data-image="{{ option.image.optimized_url }}" data-alt="{{ option.image.localized_alt_text }}"{% endif %}>
+                  <span aria-hidden="true"></span>
+                </button>
+              {% endwith %}
+            {% endfor %}
+          </div>
+          <small class="product-card__color-name" data-card-color-label aria-live="polite"></small>
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <a class="product-card__details" href="{{ url }}" data-card-link>
+      <span>{{ "View details"|ui_text }}<span class="sr-only"> {{ title }}</span></span>
+      <span class="product-card__arrow" aria-hidden="true"></span>
+    </a>
+  </div>
 </article>
+{% endwith %}

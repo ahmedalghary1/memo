@@ -160,8 +160,10 @@ def products(request):
 
 
 @staff_required
+@transaction.atomic
 def product_form(request, pk=None):
-    product = get_object_or_404(Product, pk=pk) if pk else None
+    products = Product.objects.select_for_update() if request.method == "POST" else Product.objects.all()
+    product = get_object_or_404(products, pk=pk) if pk else None
     form = ProductDashboardForm(request.POST or None, instance=product)
     variants = ProductVariantFormSet(request.POST or None, instance=product, prefix="variants") if product else None
     images = ProductImageFormSet(request.POST or None, request.FILES or None, instance=product, prefix="images") if product else None
@@ -169,33 +171,32 @@ def product_form(request, pk=None):
     if request.method == "POST":
         valid_related = not product or (variants.is_valid() and images.is_valid() and color_images.is_valid())
         if form.is_valid() and valid_related:
-            with transaction.atomic():
-                product = form.save()
-                if variants and images:
-                    variants.save()
-                    images.save()
-                    uploaded = color_images.cleaned_data.get("images") or []
-                    upload_color = color_images.cleaned_data.get("color")
-                    primary_index = color_images.cleaned_data.get("primary_index")
-                    if uploaded:
-                        if primary_index is None:
-                            primary_index = 0
-                        if upload_color:
-                            ProductImage.objects.filter(product=product, color=upload_color, is_primary=True).update(is_primary=False)
-                        start_order = product.images.order_by("-sort_order").values_list("sort_order", flat=True).first() or 0
-                        for index, img_file in enumerate(uploaded):
-                            color_suffix = f" - {upload_color.name}" if upload_color else ""
-                            color_suffix_ar = f" - {upload_color.name_ar or upload_color.name}" if upload_color else ""
-                            pi = ProductImage(
-                                product=product,
-                                color=upload_color,
-                                alt_text=f"{product.name}{color_suffix} - {index + 1}".strip(),
-                                alt_text_ar=f"{product.name_ar or product.name}{color_suffix_ar} - {index + 1}".strip(),
-                                sort_order=start_order + index + 1,
-                                is_primary=(index == primary_index),
-                            )
-                            pi.image.save(img_file.name, img_file, save=False)
-                            pi.save()
+            product = form.save()
+            if variants and images:
+                variants.save()
+                images.save()
+                uploaded = color_images.cleaned_data.get("images") or []
+                upload_color = color_images.cleaned_data.get("color")
+                primary_index = color_images.cleaned_data.get("primary_index")
+                if uploaded:
+                    if primary_index is None:
+                        primary_index = 0
+                    if upload_color:
+                        ProductImage.objects.filter(product=product, color=upload_color, is_primary=True).update(is_primary=False)
+                    start_order = product.images.order_by("-sort_order").values_list("sort_order", flat=True).first() or 0
+                    for index, img_file in enumerate(uploaded):
+                        color_suffix = f" - {upload_color.name}" if upload_color else ""
+                        color_suffix_ar = f" - {upload_color.name_ar or upload_color.name}" if upload_color else ""
+                        pi = ProductImage(
+                            product=product,
+                            color=upload_color,
+                            alt_text=f"{product.name}{color_suffix} - {index + 1}".strip(),
+                            alt_text_ar=f"{product.name_ar or product.name}{color_suffix_ar} - {index + 1}".strip(),
+                            sort_order=start_order + index + 1,
+                            is_primary=(index == primary_index),
+                        )
+                        pi.image.save(img_file.name, img_file, save=False)
+                        pi.save()
             messages.success(request, "تم حفظ المنتج وألوانه ومقاساته وصوره بنجاح.")
             return redirect("dashboard:product_edit", pk=product.pk)
     return render(request, "dashboard/product-form.html", {
