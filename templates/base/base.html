@@ -35,6 +35,7 @@
   {% if request.LANGUAGE_CODE == 'ar' %}<link rel="stylesheet" href="{% static 'css/storefront-ar.css' %}?v=memo-identity-1">{% endif %}
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="{% static 'css/storefront-identity.css' %}?v=card-color-2">
+  <link rel="stylesheet" href="{% static 'css/product-card.css' %}?v=1">
 </head>
 <body class="{% block body_class %}{% endblock %}{% if store_settings.display_announcement_text %} has-announcement{% endif %}">
   <a class="skip-link" href="#main">{% if request.LANGUAGE_CODE == 'ar' %}تخطَّ إلى المحتوى{% else %}Skip to content{% endif %}</a>
@@ -54,7 +55,7 @@
   {% endblock %}
   <script src="{% static 'js/digits.js' %}?v=20260829-1" defer></script>
   <script src="{% static 'js/motion.js' %}?v=memo-identity-1" defer></script>
-  <script type="module" src="{% static 'js/core.js' %}?v=product-hover-1"></script>
+  <script type="module" src="{% static 'js/core.js' %}?v=product-card-2"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -22,11 +22,11 @@
       {% endif %}
     </div>
 
-    <form action="{% url 'wishlist:toggle' product.pk %}" method="post" class="wish-form">
-      {% csrf_token %}
+    <form {% if request.user.is_authenticated %}action="{% url 'wishlist:toggle' product.pk %}" method="post"{% else %}action="{% url 'accounts:login' %}" method="get"{% endif %} class="wish-form">
+      {% if request.user.is_authenticated %}{% csrf_token %}{% endif %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button class="icon-btn{% if product.pk in wishlist_product_ids %} is-active{% endif %}" type="submit" aria-pressed="{% if product.pk in wishlist_product_ids %}true{% else %}false{% endif %}">
-        <span class="sr-only">{{ "Save"|ui_text }} {{ title }}</span>
+      <button class="icon-btn{% if product.pk in wishlist_product_ids %} is-active{% endif %}" type="submit"{% if request.user.is_authenticated %} aria-pressed="{% if product.pk in wishlist_product_ids %}true{% else %}false{% endif %}"{% endif %}>
+        <span class="sr-only">{% if request.user.is_authenticated %}{{ "Save"|ui_text }}{% elif request.LANGUAGE_CODE == 'ar' %}سجّل الدخول لحفظ{% else %}Sign in to save{% endif %} {{ title }}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.9-8.6a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
       </button>
     </form>

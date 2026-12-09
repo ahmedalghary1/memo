@@ -161,15 +161,36 @@ function update(){
 qsa('.product-card').forEach(card=>{
   const image = qs('[data-card-image]', card);
   const secondary = qs('.product-card__secondary', card);
+  const photoToggle = qs('[data-card-photo-toggle]', card);
+  const photoNumber = qs('[data-card-photo-number]', card);
   const swatches = qsa('[data-card-swatch]', card);
   const links = qsa('[data-card-link]', card);
+  const colorLabel = qs('[data-card-color-label]', card);
+
+  function showAlternate(show) {
+    card.classList.toggle('is-showing-alternate', show);
+    photoToggle.setAttribute('aria-pressed', String(show));
+    photoNumber.textContent = show ? '2' : '1';
+  }
+
+  function setAlternate(url) {
+    if (!secondary) return;
+    if (url) secondary.src = url;
+    else secondary.removeAttribute('src');
+    secondary.hidden = photoToggle.hidden = !url;
+    showAlternate(false);
+  }
+
+  photoToggle.addEventListener('click', () => showAlternate(!card.classList.contains('is-showing-alternate')));
+  secondary?.addEventListener('error', () => setAlternate());
+
   function selectColor(swatch, {animate = false, useProductHover = false} = {}) {
     const {color, image: primaryUrl, alt, hoverImage} = swatch.dataset;
     for (const button of swatches) {
       button.classList.toggle('is-active', button === swatch);
       button.setAttribute('aria-pressed', String(button === swatch));
     }
-    qs('[data-card-color-label]',card).textContent = swatch.dataset.label;
+    colorLabel.textContent = swatch.dataset.label;
     if (image && primaryUrl) {
       if (animate && image.getAttribute('src') !== primaryUrl && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         image.animate([{opacity: .65}, {opacity: 1}], {duration: 180, easing: 'ease-out'});
@@ -177,13 +198,8 @@ qsa('.product-card').forEach(card=>{
       image.src = primaryUrl;
       image.alt = alt || '';
     }
-    if (secondary) {
-      const productHover = secondary.dataset.productHover;
-      const hoverUrl = useProductHover && productHover && productHover !== primaryUrl ? productHover : hoverImage;
-      if (hoverUrl) secondary.src = hoverUrl;
-      else secondary.removeAttribute('src');
-      secondary.hidden = !hoverUrl;
-    }
+    const productHover = secondary?.dataset.productHover;
+    setAlternate(useProductHover && productHover && productHover !== primaryUrl ? productHover : hoverImage);
     for (const link of links) {
       const url = new URL(link.href);
       url.searchParams.set('color', color);
@@ -198,6 +214,7 @@ qsa('.product-card').forEach(card=>{
     || swatches.find(button => button.dataset.image === image?.getAttribute('src'))
     || swatches[0];
   if (initial) selectColor(initial, {useProductHover: !filtered});
+  else setAlternate(secondary?.getAttribute('src'));
 });
 
 qsa('.toast').forEach(toast=>{
