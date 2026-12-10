@@ -2,11 +2,18 @@
 <section class="home-workshop shell" aria-labelledby="home-workshop-title">
   <div class="home-workshop__panel">
     <div class="home-workshop__copy">
-      <h2 id="home-workshop-title" data-workshop-type>{{ "Crafted with Precision. Made for Excellence."|ui_text }}</h2>
-      <p id="home-workshop-description" data-workshop-type>{{ "From the first stitch to the finished product, we combine manufacturing expertise, production technology, and attention to detail to deliver clothing that embodies quality, comfort, and style."|ui_text }}</p>
-      <p data-workshop-type>{{ "We believe excellence begins on the factory floor, where every detail makes a difference."|ui_text }}</p>
-      <p class="home-workshop__closing"><strong data-workshop-type>{{ "Expertly crafted. Quality you can trust."|ui_text }}</strong></p>
-      <a class="btn btn--gold" href="{% url 'catalog:list' %}">{{ "Explore the pieces"|ui_text }} <span aria-hidden="true">↗</span></a>
+      <div class="home-workshop__content">
+        <div class="home-workshop__masthead">
+          <img class="home-workshop__logo" src="{% static 'images/memo-logo-transparent-v2.webp' %}?v=20261015"
+               alt="MEMO" width="384" height="256" decoding="async">
+          <button class="home-workshop__show-text" type="button" hidden>{{ "Show text"|ui_text }}</button>
+        </div>
+        <h2 id="home-workshop-title" tabindex="-1" data-workshop-type>{{ "Crafted with Precision. Made for Excellence."|ui_text }}</h2>
+        <p id="home-workshop-description" data-workshop-type>{{ "From the first stitch to the finished product, we combine manufacturing expertise, production technology, and attention to detail to deliver clothing that embodies quality, comfort, and style."|ui_text }}</p>
+        <p data-workshop-type>{{ "We believe excellence begins on the factory floor, where every detail makes a difference."|ui_text }}</p>
+        <p class="home-workshop__closing"><strong data-workshop-type>{{ "Expertly crafted. Quality you can trust."|ui_text }}</strong></p>
+        <a class="btn btn--gold" href="{% url 'catalog:list' %}">{{ "Explore the pieces"|ui_text }} <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
     <div class="home-workshop__media">
       <video class="home-workshop__video" width="1080" height="1920" controls muted loop playsinline preload="none"

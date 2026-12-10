@@ -21,12 +21,38 @@
   text-align: start;
 }
 
-.home-workshop__copy::before {
-  content: "";
-  display: block;
-  inline-size: 3.25rem;
-  margin-block-end: clamp(1rem, 2.5vw, 1.75rem);
-  border-block-start: 3px solid var(--workshop-gold);
+.home-workshop__content {
+  max-inline-size: 33rem;
+  margin-inline: auto;
+}
+
+.home-workshop__masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  margin-block-end: clamp(.875rem, 2vw, 1.5rem);
+}
+
+.home-workshop__logo {
+  grid-column: 2;
+  inline-size: clamp(4.5rem, 7vw, 6rem);
+  block-size: auto;
+}
+
+.home-workshop__show-text {
+  grid-column: 3;
+  justify-self: end;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: .25rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
 .home-workshop__copy h2 {
@@ -37,7 +63,6 @@
 }
 
 .home-workshop__copy p {
-  max-inline-size: 48ch;
   margin-block-end: .75rem;
   color: var(--color-text-primary);
   font-size: clamp(.975rem, 1.35vw, 1.125rem);
@@ -88,12 +113,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .home-workshop__copy.is-writing::before {
-    animation: workshop-marker 600ms var(--ease) backwards;
+  .home-workshop__copy.is-writing .home-workshop__logo {
+    animation: workshop-logo-enter 320ms var(--ease) backwards;
   }
 
-  @keyframes workshop-marker {
-    from { inline-size: 1rem; opacity: .55; }
+  @keyframes workshop-logo-enter {
+    from { opacity: .3; translate: 0 6px; }
   }
 }
 
@@ -146,6 +171,10 @@
 @media (max-width: 700px) {
   .home-workshop__panel {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-workshop__copy {
+    padding-inline: clamp(1rem, 5vw, 1.5rem);
   }
 }
 

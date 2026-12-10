@@ -126,6 +126,7 @@ ARABIC = {
     "We believe excellence begins on the factory floor, where every detail makes a difference.": "نؤمن بأن التميز يبدأ من داخل المصنع، وأن كل تفصيلة تصنع الفرق.",
     "Expertly crafted. Quality you can trust.": "صناعة متقنة.. جودة تستحق ثقتك.",
     "Explore the pieces": "تسوّق قطع ميمو",
+    "Show text": "عرض النص",
     "Watch the factory video": "شاهد فيديو المصنع",
     "The factory video couldn't load.": "تعذّر تحميل فيديو المصنع.",
     "Shop now": "تسوق الآن", "Delivery across Egypt": "توصيل إلى جميع أنحاء مصر",

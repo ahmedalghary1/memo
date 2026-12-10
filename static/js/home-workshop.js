@@ -1,4 +1,6 @@
 const copy = document.querySelector('.home-workshop__copy');
+const showText = copy.querySelector('.home-workshop__show-text');
+const title = copy.querySelector('#home-workshop-title');
 const video = document.querySelector('.home-workshop__video');
 const error = document.querySelector('.home-workshop__error');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -7,7 +9,7 @@ function typeWorkshopCopy() {
   const segmenter = typeof Intl.Segmenter === 'function'
     ? new Intl.Segmenter(document.documentElement.lang, { granularity: 'grapheme' })
     : null;
-  const durations = [720, 1250, 650, 600];
+  const durations = [600, 1100, 560, 480];
   const lines = Array.from(copy.querySelectorAll('[data-workshop-type]'), (element, index) => {
     const text = element.textContent;
     const characters = segmenter
@@ -35,7 +37,7 @@ function typeWorkshopCopy() {
   const listeners = new AbortController();
   let frame;
   let active = 0;
-  let startedAt = performance.now();
+  let startedAt;
   let previousCount = -1;
 
   function restore({ element, source }) {
@@ -43,10 +45,13 @@ function typeWorkshopCopy() {
   }
 
   function finish() {
+    const restoreFocus = document.activeElement === showText;
     cancelAnimationFrame(frame);
     for (const line of lines.slice(active)) restore(line);
     copy.classList.remove('is-writing');
     listeners.abort();
+    showText.hidden = true;
+    if (restoreFocus) title.focus({ preventScroll: true });
   }
 
   function write(now) {
@@ -64,7 +69,7 @@ function typeWorkshopCopy() {
     if (progress === 1) {
       restore(line);
       active += 1;
-      startedAt = now + 85;
+      startedAt = now + 65;
       previousCount = -1;
     }
 
@@ -75,13 +80,30 @@ function typeWorkshopCopy() {
     }
   }
 
+  function startWriting() {
+    if (listeners.signal.aborted) return;
+    startedAt = performance.now();
+    frame = requestAnimationFrame(write);
+  }
+
   const section = copy.closest('.home-workshop');
   const listenerOptions = { once: true, signal: listeners.signal };
-  section.addEventListener('focusin', finish, listenerOptions);
-  copy.addEventListener('pointerdown', finish, listenerOptions);
+  section.addEventListener('focusin', event => {
+    if (event.target !== showText) finish();
+  }, { signal: listeners.signal });
+  copy.addEventListener('pointerdown', event => {
+    if (!showText.contains(event.target)) finish();
+  }, { signal: listeners.signal });
+  showText.addEventListener('click', finish, listenerOptions);
   reducedMotion.addEventListener('change', finish, listenerOptions);
+  showText.hidden = false;
   copy.classList.add('is-writing');
-  frame = requestAnimationFrame(write);
+  const [logoEntrance] = copy.querySelector('.home-workshop__logo').getAnimations();
+  if (logoEntrance) {
+    logoEntrance.finished.then(startWriting, startWriting);
+  } else {
+    startWriting();
+  }
 }
 
 function showVideoError() {
