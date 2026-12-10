@@ -31,11 +31,16 @@
 }
 
 .home-workshop__copy p {
-  max-inline-size: 40ch;
-  margin-block-end: clamp(1.25rem, 3vw, 2rem);
+  max-inline-size: 48ch;
+  margin-block-end: .75rem;
   color: var(--color-border);
   font-size: clamp(1rem, 1.45vw, 1.2rem);
   line-height: 1.8;
+}
+
+.home-workshop__copy p:last-of-type {
+  margin-block-end: clamp(1.25rem, 3vw, 2rem);
+  color: var(--color-text-inverse);
 }
 
 .home-workshop__copy .btn {
