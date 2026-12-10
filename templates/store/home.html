@@ -3,7 +3,8 @@
   <link rel="stylesheet" href="{% static 'css/home-offers.css' %}?v=home-rails-1">
   <link rel="stylesheet" href="{% static 'css/home-categories.css' %}?v=home-rails-1">
   <link rel="stylesheet" href="{% static 'css/home-hero.css' %}?v=home-rails-1">
-  <link rel="stylesheet" href="{% static 'css/home-films.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/home-workshop.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/home-shopping.css' %}?v=1">
 {% endblock %}
 {% block content %}
 {% include 'components/shop-hero.html' %}
@@ -14,37 +15,27 @@
 
 {% include 'components/home-offers.html' %}
 
-<section class="home-films shell" aria-labelledby="home-films-title">
-  <h2 id="home-films-title">{{ "MEMO films"|ui_text }}</h2>
-  <div class="home-films__grid" data-home-films>
-    <article class="home-films__card">
-      <video class="home-films__video" width="1280" height="720" controls playsinline preload="none"
-             poster="{% static 'images/memo-film-poster.webp' %}" aria-labelledby="essentials-film-title">
-        <source src="{% static 'video/memo-film.mp4' %}" type="video/mp4">
-      </video>
-      <div class="home-films__caption">
-        <div>
-          <p class="home-films__label">{{ "MEMO ESSENTIALS"|ui_text }}</p>
-          <h3 id="essentials-film-title">{{ "Essentials made to last."|ui_text }}</h3>
-        </div>
-        <a class="btn btn--gold" href="{% url 'catalog:list' %}">{{ "Shop now"|ui_text }}</a>
-      </div>
-    </article>
-    <article class="home-films__card home-films__card--portrait">
-      <video class="home-films__video" width="1080" height="1920" controls playsinline preload="none"
-             poster="{% static 'images/memo-workshop-poster.webp' %}" aria-labelledby="workshop-film-title">
-        <source src="{% static 'video/memo-workshop.mp4' %}" type="video/mp4">
-      </video>
-      <div class="home-films__caption">
-        <h3 id="workshop-film-title">{{ "Behind the scenes"|ui_text }}</h3>
-      </div>
-    </article>
-  </div>
-</section>
-
 <section class="service-strip shell"><div><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg><strong><a href="{% url 'core:info' 'shipping' %}">{{ "Delivery across Egypt"|ui_text }}</a></strong><small>{{ "Standard and express options"|ui_text }}</small></div><div><svg viewBox="0 0 24 24"><path d="m12 3 8 4v5c0 5-3 8-8 9-5-1-8-4-8-9V7z"/><path d="m8 12 3 3 5-6"/></svg><strong>{{ "Selected fabrics"|ui_text }}</strong><small>{{ "Clear details for every piece"|ui_text }}</small></div><div><svg viewBox="0 0 24 24"><path d="M4 7h16v11H4zM4 10h16"/></svg><strong>{{ "Cash on delivery"|ui_text }}</strong><small>{{ "We never ask for bank details"|ui_text }}</small></div><div><svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0M4 13v5h3v-5zM20 13v5h-3v-5z"/></svg><strong><a href="{% url 'core:info' 'contact' %}">{{ "Direct support"|ui_text }}</a></strong><small>{{ "Your message reaches our team"|ui_text }}</small></div><div><svg viewBox="0 0 24 24"><path d="M7 7h11v11H7zM7 11H3l4-4-4-4"/></svg><strong><a href="{% url 'core:info' 'returns' %}">{{ "Simple returns"|ui_text }}</a></strong><small>{{ "Within"|ui_text }} {{ store_settings.returns_days }} {{ "days"|ui_text }}</small></div></section>
 
-<section class="ref-products shell"><div class="section-title"><h2>{{ "MEMO favorites"|ui_text }}</h2><a href="{% url 'catalog:list' %}">{% if request.LANGUAGE_CODE == "ar" %}عرض الكل{% else %}{{ "View all"|ui_text }}{% endif %}</a></div><div class="product-rail">{% for product in best_sellers %}{% include 'components/product-card.html' %}{% empty %}{% for product in featured_products %}{% include 'components/product-card.html' %}{% endfor %}{% endfor %}</div></section>
+{% if best_sellers or featured_products %}
+  <section class="ref-products shell" aria-labelledby="home-favorites-title">
+    <div class="section-title">
+      <h2 id="home-favorites-title">{{ "MEMO favorites"|ui_text }}</h2>
+      <a href="{% url 'catalog:list' %}">{{ "View all"|ui_text }}</a>
+    </div>
+    <div class="product-rail">
+      {% for product in best_sellers %}
+        {% include 'components/product-card.html' %}
+      {% empty %}
+        {% for product in featured_products %}
+          {% include 'components/product-card.html' %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+{% include 'components/home-workshop.html' %}
 
 <section class="ref-newsletter"><div class="shell"><div><h2>{{ "Be first to hear about the next release."|ui_text }}</h2><p>{{ "Only brief updates about launches and key offers."|ui_text }}</p></div><form action="{% url 'core:newsletter' %}" method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><label class="sr-only" for="ref-email">{{ "Email address"|ui_text }}</label><input id="ref-email" name="email" type="email" autocomplete="email" placeholder="{{ "Enter your email"|ui_text }}" required><button type="submit">{{ "Subscribe"|ui_text }}</button><small>{{ "By subscribing, you agree to our privacy policy. You can unsubscribe anytime."|ui_text }}</small></form></div></section>
 
@@ -56,4 +47,5 @@
 {% endblock %}
 {% block scripts %}
   <script type="module" src="{% static 'js/home-categories.js' %}?v=home-rails-1"></script>
+  <script type="module" src="{% static 'js/home-workshop.js' %}?v=1"></script>
 {% endblock %}

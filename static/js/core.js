@@ -115,16 +115,6 @@ qsa('.desktop-nav a,.mobile-menu nav a').forEach(link=>{
   }
 });
 
-const homeFilms = qsa('[data-home-films] video');
-homeFilms.forEach(video => {
-  video.addEventListener('play', () => {
-    if (video.paused) return;
-    homeFilms.forEach(otherVideo => {
-      if (otherVideo !== video) otherVideo.pause();
-    });
-  });
-});
-
 const variantForm=qs('[data-variant-form]');
 if(variantForm){const variants=JSON.parse(variantForm.dataset.variants||'[]'), colorInputs=qsa('input[name="color"]',variantForm), sizeInputs=qsa('input[name="size"]',variantForm), id=qs('[data-variant-id]',variantForm), stock=qs('[data-stock]',variantForm), add=qs('[data-add-button]',variantForm), mobile=qs('[data-mobile-add]'), selectedColor=qs('[data-selected-color]',variantForm), mobileColorLabel=qs('[data-selected-color-mobile]'), mobileSwatches=qsa('.mobile-swatch');
 function update(){

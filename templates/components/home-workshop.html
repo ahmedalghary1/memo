@@ -1,0 +1,19 @@
+{% load static ui_tags %}
+<section class="home-workshop shell" aria-labelledby="home-workshop-title">
+  <div class="home-workshop__panel">
+    <div class="home-workshop__copy" data-workshop-copy>
+      <h2 id="home-workshop-title">{{ "How a MEMO piece comes together"|ui_text }}</h2>
+      <p id="home-workshop-description">{{ "Step inside the MEMO factory for a quick look at the production line, where our team turns fabric into a finished piece."|ui_text }}</p>
+      <a class="btn btn--gold" href="{% url 'catalog:list' %}">{{ "Explore the pieces"|ui_text }} <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="home-workshop__media">
+      <video class="home-workshop__video" width="1080" height="1920" controls muted loop playsinline preload="none"
+             poster="{% static 'images/memo-workshop-poster.webp' %}"
+             src="{% static 'video/memo-workshop.mp4' %}"
+             aria-labelledby="home-workshop-title" aria-describedby="home-workshop-description">
+        <a href="{% static 'video/memo-workshop.mp4' %}">{{ "Watch the factory video"|ui_text }}</a>
+      </video>
+      <p class="home-workshop__error" role="status" hidden>{{ "The factory video couldn't load."|ui_text }}</p>
+    </div>
+  </div>
+</section>
