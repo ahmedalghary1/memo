@@ -1,6 +1,7 @@
 /* MEMO mobile experience — deliberately loaded last. */
 @media (max-width: 767px) {
   :root {
+    --mobile-header-height: 66px;
     --mobile-gutter: 18px;
     --mobile-radius: 14px;
     --mobile-shadow: 0 14px 36px color-mix(in srgb, var(--color-accent-active) 8.0%, transparent);
@@ -14,7 +15,7 @@
   /* Compact, balanced mobile header. */
   .site-header,
   .site-header.is-sticky {
-    height: 66px;
+    height: var(--mobile-header-height);
     padding-top: env(safe-area-inset-top);
     background: color-mix(in srgb, var(--color-primary) 94.0%, transparent);
     color: var(--color-secondary);
@@ -174,14 +175,16 @@
   .collection-hero h1 { font-size: 30px; }
   .collection-hero > div p { max-width: 330px; font-size: 11px; }
   .shop-toolbar {
-    top: 66px;
+    top: var(--mobile-header-height);
     height: 58px;
     margin-inline: calc(var(--mobile-gutter) * -1);
     padding-inline: var(--mobile-gutter);
     background: color-mix(in srgb, var(--color-primary) 96.0%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    transition: top 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
+  .site-header.is-hidden ~ main .shop-toolbar { top: env(safe-area-inset-top, 0px); }
   .filter-trigger { min-height: 42px; padding-inline: 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); }
   .results-count { display: none; }
   .sort-form select { min-height: 42px; max-width: 145px; border-radius: 8px; background-color: var(--color-surface); }

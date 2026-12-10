@@ -36,14 +36,14 @@ if(filter&&filterOpen){
     filter.classList.remove('is-open');filterBackdrop?.classList.remove('is-open');body.classList.remove('is-locked');filterOpen.setAttribute('aria-expanded','false');
     if(filterMobile.matches)filter.inert=true;
     setTimeout(()=>{if(filterBackdrop)filterBackdrop.hidden=true},280);
-    filterOpen.focus();
+    filterOpen.focus({ preventScroll: true });
   };
   const openFilter=()=>{
     if(!filterMobile.matches){filter.scrollIntoView({behavior:'smooth',block:'start'});return}
     filter.inert=false;if(filterBackdrop)filterBackdrop.hidden=false;
     requestAnimationFrame(()=>{filter.classList.add('is-open');filterBackdrop?.classList.add('is-open')});
     body.classList.add('is-locked');filterOpen.setAttribute('aria-expanded','true');
-    qs('button,input,select,a',filter)?.focus();
+    qs('button,input,select,a',filter)?.focus({ preventScroll: true });
   };
   const syncFilterMode=()=>{filter.inert=filterMobile.matches&&!filter.classList.contains('is-open');if(!filterMobile.matches){filterBackdrop?.classList.remove('is-open');if(filterBackdrop)filterBackdrop.hidden=true;body.classList.remove('is-locked')}};
   filterOpen.addEventListener('click',openFilter);filterClose?.addEventListener('click',closeFilter);filterBackdrop?.addEventListener('click',closeFilter);
