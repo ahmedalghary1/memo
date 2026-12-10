@@ -4,13 +4,14 @@ html.motion-capable body.reference-home::after {
 
 @media (prefers-reduced-motion: no-preference) {
   .reference-home {
-    --home-enter-distance: 14px;
-    --home-enter-duration: 480ms;
+    --home-enter-distance: 12px;
+    --home-enter-duration: 600ms;
+    --home-enter-ease: cubic-bezier(.22, .55, .28, 1);
   }
 
   .shop-cover__heading > *,
   .reference-home .is-home-entering {
-    animation: home-enter var(--home-enter-duration) var(--ease) var(--home-enter-delay, 0ms) backwards;
+    animation: home-enter var(--home-enter-duration) var(--home-enter-ease) var(--home-enter-delay, 0ms) backwards;
   }
 
   .shop-cover__intro { --home-enter-delay: 55ms; }
@@ -22,13 +23,13 @@ html.motion-capable body.reference-home::after {
   }
 
   @keyframes home-enter {
-    from { opacity: .45; translate: 0 var(--home-enter-distance); }
+    from { opacity: .65; translate: 0 var(--home-enter-distance); }
   }
 
   @media (max-width: 767px) {
     .reference-home {
-      --home-enter-distance: 8px;
-      --home-enter-duration: 360ms;
+      --home-enter-distance: 7px;
+      --home-enter-duration: 460ms;
     }
   }
 }
