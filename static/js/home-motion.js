@@ -13,7 +13,7 @@ if (main && 'IntersectionObserver' in window && !reducedMotion.matches) {
     .service-strip > div,
     .ref-products .section-title,
     .ref-products .product-card,
-    .home-workshop__copy > *,
+    .home-workshop__copy > .btn,
     .home-workshop__media,
     .ref-newsletter > .shell > *,
     .instagram-strip .section-title,

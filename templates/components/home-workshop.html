@@ -2,10 +2,10 @@
 <section class="home-workshop shell" aria-labelledby="home-workshop-title">
   <div class="home-workshop__panel">
     <div class="home-workshop__copy">
-      <h2 id="home-workshop-title">{{ "Crafted with Precision. Made for Excellence."|ui_text }}</h2>
-      <p id="home-workshop-description">{{ "From the first stitch to the finished product, we combine manufacturing expertise, production technology, and attention to detail to deliver clothing that embodies quality, comfort, and style."|ui_text }}</p>
-      <p>{{ "We believe excellence begins on the factory floor, where every detail makes a difference."|ui_text }}</p>
-      <p><strong>{{ "Expertly crafted. Quality you can trust."|ui_text }}</strong></p>
+      <h2 id="home-workshop-title" data-workshop-type>{{ "Crafted with Precision. Made for Excellence."|ui_text }}</h2>
+      <p id="home-workshop-description" data-workshop-type>{{ "From the first stitch to the finished product, we combine manufacturing expertise, production technology, and attention to detail to deliver clothing that embodies quality, comfort, and style."|ui_text }}</p>
+      <p data-workshop-type>{{ "We believe excellence begins on the factory floor, where every detail makes a difference."|ui_text }}</p>
+      <p class="home-workshop__closing"><strong data-workshop-type>{{ "Expertly crafted. Quality you can trust."|ui_text }}</strong></p>
       <a class="btn btn--gold" href="{% url 'catalog:list' %}">{{ "Explore the pieces"|ui_text }} <span aria-hidden="true">↗</span></a>
     </div>
     <div class="home-workshop__media">
