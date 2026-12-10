@@ -223,7 +223,7 @@
      2. Storefront Motion System (GSAP & ScrollTrigger)
      -------------------------------------------------------------------------- */
   function initStorefrontMotion() {
-    if (!hasGSAP) return;
+    if (!hasGSAP || body.classList.contains('reference-home')) return;
     const gsap = window.gsap;
     const ScrollTrigger = window.ScrollTrigger;
 
@@ -644,7 +644,7 @@
      5. Non-GSAP Graceful Fallback
      -------------------------------------------------------------------------- */
   function initFallbackObserver() {
-    if (hasGSAP) return;
+    if (hasGSAP || body.classList.contains('reference-home')) return;
     body.classList.add('page-motion-ready');
 
     const groups = document.querySelectorAll(

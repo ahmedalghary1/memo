@@ -1,0 +1,34 @@
+html.motion-capable body.reference-home::after {
+  content: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reference-home {
+    --home-enter-distance: 14px;
+    --home-enter-duration: 480ms;
+  }
+
+  .shop-cover__heading > *,
+  .reference-home .is-home-entering {
+    animation: home-enter var(--home-enter-duration) var(--ease) var(--home-enter-delay, 0ms) backwards;
+  }
+
+  .shop-cover__intro { --home-enter-delay: 55ms; }
+  .shop-cover__cta { --home-enter-delay: 110ms; }
+
+  .shop-cover__heading:focus-within > *,
+  .reference-home .is-home-entering:focus-within {
+    animation: none;
+  }
+
+  @keyframes home-enter {
+    from { opacity: .45; translate: 0 var(--home-enter-distance); }
+  }
+
+  @media (max-width: 767px) {
+    .reference-home {
+      --home-enter-distance: 8px;
+      --home-enter-duration: 360ms;
+    }
+  }
+}

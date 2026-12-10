@@ -2,9 +2,10 @@
 {% block head %}
   <link rel="stylesheet" href="{% static 'css/home-offers.css' %}?v=home-rails-1">
   <link rel="stylesheet" href="{% static 'css/home-categories.css' %}?v=home-rails-1">
-  <link rel="stylesheet" href="{% static 'css/home-hero.css' %}?v=home-rails-1">
-  <link rel="stylesheet" href="{% static 'css/home-workshop.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/home-hero.css' %}?v=home-reveal-1">
+  <link rel="stylesheet" href="{% static 'css/home-workshop.css' %}?v=home-reveal-1">
   <link rel="stylesheet" href="{% static 'css/home-shopping.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/home-motion.css' %}?v=1">
 {% endblock %}
 {% block content %}
 {% include 'components/shop-hero.html' %}
@@ -47,5 +48,6 @@
 {% endblock %}
 {% block scripts %}
   <script type="module" src="{% static 'js/home-categories.js' %}?v=home-rails-1"></script>
-  <script type="module" src="{% static 'js/home-workshop.js' %}?v=1"></script>
+  <script type="module" src="{% static 'js/home-workshop.js' %}?v=home-reveal-1"></script>
+  <script type="module" src="{% static 'js/home-motion.js' %}?v=1"></script>
 {% endblock %}

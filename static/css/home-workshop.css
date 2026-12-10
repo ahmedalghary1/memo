@@ -87,17 +87,3 @@
     transition: none;
   }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .home-workshop__copy.is-revealing > * {
-    animation: workshop-copy-in .45s var(--ease) backwards;
-  }
-
-  .home-workshop__copy.is-revealing > p { animation-delay: 80ms; }
-  .home-workshop__copy.is-revealing > a { animation-delay: 160ms; }
-  .home-workshop__copy:focus-within > * { animation: none; }
-
-  @keyframes workshop-copy-in {
-    from { opacity: 0; transform: translateY(12px); }
-  }
-}
