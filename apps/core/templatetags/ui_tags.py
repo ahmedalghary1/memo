@@ -121,6 +121,7 @@ ARABIC = {
     "MEMO / COLLECTIONS": "ميمو / المجموعات", "Explore collection →": "استكشف المجموعة ←",
     "No collections available right now.": "لا توجد مجموعات متاحة الآن.",
     "MEMO ESSENTIALS": "أساسيات ميمو", "Essentials made to last.": "أساسيات تدوم طويلًا.",
+    "MEMO films": "فيديوهات ميمو", "Behind the scenes": "كواليس التصنيع",
     "Shop now": "تسوق الآن", "Delivery across Egypt": "توصيل إلى جميع أنحاء مصر",
     "Standard and express options": "شحن عادي وسريع", "Selected fabrics": "خامات مختارة",
     "Clear details for every piece": "تفاصيل واضحة لكل قطعة", "Cash on delivery": "الدفع عند الاستلام",

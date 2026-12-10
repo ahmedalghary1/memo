@@ -115,8 +115,15 @@ qsa('.desktop-nav a,.mobile-menu nav a').forEach(link=>{
   }
 });
 
-const video=qs('[data-pause-offscreen]'); const videoToggle=qs('[data-video-toggle]');
-if(video){if(matchMedia('(prefers-reduced-motion: reduce)').matches)video.pause();else new IntersectionObserver(([e])=>e.isIntersecting?video.play().catch(()=>{}):video.pause(),{threshold:.15}).observe(video);videoToggle?.addEventListener('click',()=>{if(video.paused){video.play();videoToggle.textContent=ui('Pause','إيقاف مؤقت');videoToggle.setAttribute('aria-label',ui('Pause video','إيقاف الفيديو مؤقتًا'))}else{video.pause();videoToggle.textContent=ui('Play','تشغيل');videoToggle.setAttribute('aria-label',ui('Play video','تشغيل الفيديو'))}})}
+const homeFilms = qsa('[data-home-films] video');
+homeFilms.forEach(video => {
+  video.addEventListener('play', () => {
+    if (video.paused) return;
+    homeFilms.forEach(otherVideo => {
+      if (otherVideo !== video) otherVideo.pause();
+    });
+  });
+});
 
 const variantForm=qs('[data-variant-form]');
 if(variantForm){const variants=JSON.parse(variantForm.dataset.variants||'[]'), colorInputs=qsa('input[name="color"]',variantForm), sizeInputs=qsa('input[name="size"]',variantForm), id=qs('[data-variant-id]',variantForm), stock=qs('[data-stock]',variantForm), add=qs('[data-add-button]',variantForm), mobile=qs('[data-mobile-add]'), selectedColor=qs('[data-selected-color]',variantForm), mobileColorLabel=qs('[data-selected-color-mobile]'), mobileSwatches=qsa('.mobile-swatch');
@@ -436,6 +443,3 @@ if(gallery){
   addEventListener('productcolorchange',event=>syncColor(event.detail.color));
   syncColor(qs('input[name="color"]:checked',variantForm)?.value||'');
 }
-
-const networkConnection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-if(video&&(networkConnection?.saveData||networkConnection?.effectiveType?.includes('2g'))){video.pause();video.removeAttribute('autoplay');qsa('source',video).forEach(source=>{source.dataset.src=source.src;source.removeAttribute('src')});video.load();if(videoToggle){videoToggle.textContent=ui('Play','تشغيل');videoToggle.setAttribute('aria-label',ui('Play video','تشغيل الفيديو'))}}
