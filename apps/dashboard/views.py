@@ -11,12 +11,14 @@ from django.db import IntegrityError, transaction
 from django.db.models.functions import TruncDate
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 from django.core.paginator import Paginator
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 import csv
 from .product_excel import export_products, import_products
+from apps.accounts.forms import UserPhoneForm
 
 from apps.catalog.models import Category, Collection, Color, InventoryMovement, Product, ProductImage, ProductVariant, Size
 from apps.marketing.models import NewsletterSubscriber
@@ -537,6 +539,9 @@ def section_form(request, section, pk=None):
 def team(request):
     query = request.GET.get("q", "").strip()
     members = User.objects.select_related("admin_whatsapp").order_by("username")
+    admins_only = request.GET.get("admins") == "1"
+    if admins_only:
+        members = members.filter(pk__in=User.objects.with_perm("orders.manage_orders", is_active=True))
     if query:
         members = members.filter(
             Q(username__icontains=query) | Q(first_name__icontains=query)
@@ -545,7 +550,30 @@ def team(request):
     page_obj = Paginator(members, 30).get_page(request.GET.get("page"))
     for member in page_obj:
         member.can_manage_dashboard = member.is_superuser or member.has_perm("orders.manage_orders")
-    return render(request, "dashboard/team.html", {"members": page_obj, "page_obj": page_obj, "query": query})
+    return render(request, "dashboard/team.html", {
+        "members": page_obj, "page_obj": page_obj, "query": query, "admins_only": admins_only,
+    })
+
+
+@superuser_required
+@require_http_methods(["GET", "POST"])
+def team_member_phone(request, pk):
+    member = get_object_or_404(User.objects.select_related("admin_whatsapp"), pk=pk)
+    form = UserPhoneForm(request.POST if request.method == "POST" else None, instance=member)
+    if request.method == "POST" and form.is_valid():
+        form.save_phone()
+        if not form.cleaned_data["whatsapp_number"]:
+            messages.success(request, f"أصبح حساب {member.username} بدون رقم هاتف.")
+        elif member.has_perm("orders.manage_orders"):
+            messages.success(request, f"تم حفظ الرقم. سيستقبل {member.username} إشعارات الطلبات الجديدة.")
+        else:
+            messages.warning(request, "تم حفظ الرقم. لن تصل إشعارات الطلبات إلا لحساب نشط لديه صلاحية إدارة الطلبات.")
+        query = {"admins": "1"} if request.GET.get("admins") == "1" else None
+        return redirect(reverse("dashboard:team", query=query))
+    return render(request, "dashboard/entity-form.html", {
+        "form": form, "title": f"رقم هاتف {member.username}",
+        "label": "فريق العمل", "cancel_url": "dashboard:team", "object": member,
+    })
 
 
 @superuser_required

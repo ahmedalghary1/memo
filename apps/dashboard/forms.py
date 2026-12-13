@@ -9,8 +9,8 @@ from django.utils.text import slugify
 
 from apps.catalog.models import Category, Collection, Color, Product, ProductImage, ProductVariant, Size
 from apps.marketing.models import NewsletterSubscriber
-from apps.orders.models import AdminWhatsApp, Coupon, Order
-from apps.orders.whatsapp.services import normalize_admin_number
+from apps.accounts.forms import UserPhoneForm
+from apps.orders.models import Coupon, Order
 from apps.core.models import ContactMessage, InfoPageContent, OfferBanner, StoreSettings
 
 
@@ -430,7 +430,7 @@ class InfoPageContentForm(DashboardModelForm):
             self.fields["page"].disabled = True
 
 
-class TeamMemberForm(forms.ModelForm):
+class TeamMemberForm(UserPhoneForm):
     password1 = forms.CharField(
         label="كلمة المرور الجديدة", required=False,
         widget=forms.PasswordInput(attrs={"class": "dash-input", "autocomplete": "new-password"}),
@@ -441,15 +441,10 @@ class TeamMemberForm(forms.ModelForm):
         widget=forms.PasswordInput(attrs={"class": "dash-input", "autocomplete": "new-password"}),
     )
     can_manage_dashboard = forms.BooleanField(label="السماح باستخدام لوحة التحكم", required=False)
-    whatsapp_number = forms.CharField(
-        label="واتساب إشعارات الطلبات", required=False, max_length=16,
-        widget=forms.TextInput(attrs={"dir": "ltr", "inputmode": "tel", "placeholder": "01XXXXXXXXX"}),
-        help_text="أدخل رقمًا مصريًا أو دوليًا دون مسافات. تصل الطلبات للحساب النشط المصرّح له بالإدارة فقط. امسح الرقم لإيقاف التنبيهات.",
-    )
 
     class Meta:
         model = User
-        fields = ("username", "first_name", "last_name", "email", "is_active")
+        fields = ("username", "first_name", "last_name", "email", "whatsapp_number", "is_active")
         labels = {
             "username": "اسم المستخدم", "first_name": "الاسم الأول", "last_name": "اسم العائلة",
             "email": "البريد الإلكتروني", "is_active": "الحساب نشط",
@@ -463,28 +458,10 @@ class TeamMemberForm(forms.ModelForm):
             self.fields["can_manage_dashboard"].initial = User.objects.with_perm(
                 "orders.manage_orders", is_active=None
             ).filter(pk=self.instance.pk).exists()
-            self.initial["whatsapp_number"] = getattr(getattr(self.instance, "admin_whatsapp", None), "number", "")
-
-    def clean_whatsapp_number(self):
-        number = self.cleaned_data["whatsapp_number"]
-        if not number:
-            return ""
-        try:
-            number = normalize_admin_number(number)
-        except ValueError:
-            raise forms.ValidationError("أدخل رقم موبايل مصري أو دولي صحيحًا دون مسافات.")
-        if AdminWhatsApp.objects.filter(number=number).exclude(user=self.instance.pk).exists():
-            raise forms.ValidationError("رقم واتساب مسجل لحساب آخر. استخدم رقمًا مختلفًا لكل عضو.")
-        return number
 
     def clean(self):
         cleaned = super().clean()
         password1, password2 = cleaned.get("password1"), cleaned.get("password2")
-        if cleaned.get("whatsapp_number") and not (self.instance.is_superuser or cleaned.get("can_manage_dashboard")):
-            if cleaned["whatsapp_number"] == self.initial.get("whatsapp_number"):
-                cleaned["whatsapp_number"] = ""
-            else:
-                self.add_error("whatsapp_number", "فعّل صلاحية استخدام لوحة التحكم لاستقبال إشعارات الطلبات.")
         if not self.instance.pk and not password1:
             self.add_error("password1", "كلمة المرور مطلوبة للمستخدم الجديد.")
         if password1 != password2:
@@ -508,11 +485,7 @@ class TeamMemberForm(forms.ModelForm):
                 user.user_permissions.add(permission)
             elif not user.is_superuser:
                 user.user_permissions.remove(permission)
-            number = self.cleaned_data["whatsapp_number"]
-            if number:
-                AdminWhatsApp.objects.update_or_create(user=user, defaults={"number": number})
-            else:
-                AdminWhatsApp.objects.filter(user=user).delete()
+            self.save_phone()
         return user
 
 

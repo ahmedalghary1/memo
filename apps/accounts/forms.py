@@ -1,10 +1,55 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from apps.orders.models import Address
+from apps.orders.models import Address, AdminWhatsApp
+from apps.orders.whatsapp.services import normalize_admin_number
 from apps.core.numbers import latin_digits
 from apps.core.choices import EGYPT_GOVERNORATES, EGYPT_GOVERNORATES_EN
 from django.utils.translation import get_language
+
+class UserPhoneForm(forms.ModelForm):
+    """Shared by the owner-only team editor and Django's user admin."""
+    whatsapp_number = forms.CharField(
+        label="رقم الهاتف (واتساب الطلبات)", required=False, max_length=16,
+        widget=forms.TextInput(attrs={
+            "dir": "ltr", "inputmode": "tel", "placeholder": "01XXXXXXXXX",
+            "autocomplete": "off", "class": "dash-input",
+        }),
+        help_text="أدخل رقمًا مصريًا أو دوليًا دون مسافات. تصل الطلبات للحساب النشط صاحب صلاحية إدارة الطلبات فقط. امسح الرقم لإيقاف التنبيهات.",
+    )
+
+    class Meta:
+        model = User
+        fields = ()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            contact = getattr(self.instance, "admin_whatsapp", None)
+            self.initial["whatsapp_number"] = contact.number if contact else ""
+
+    def clean_whatsapp_number(self):
+        value = self.cleaned_data["whatsapp_number"]
+        if not value:
+            return ""
+        try:
+            number = normalize_admin_number(value)
+        except ValueError:
+            raise forms.ValidationError("أدخل رقم موبايل مصري أو دولي صحيحًا دون مسافات.")
+        if AdminWhatsApp.objects.filter(number=number).exclude(user_id=self.instance.pk).exists():
+            raise forms.ValidationError("رقم واتساب مسجل لحساب آخر. استخدم رقمًا مختلفًا لكل عضو.")
+        return number
+
+    def save_phone(self):
+        # An omitted field in a partial user update must not clear a saved number.
+        if self.add_prefix("whatsapp_number") not in self.data:
+            return
+        number = self.cleaned_data["whatsapp_number"]
+        if number:
+            AdminWhatsApp.objects.update_or_create(user=self.instance, defaults={"number": number})
+        else:
+            AdminWhatsApp.objects.filter(user=self.instance).delete()
+
 
 class RegisterForm(UserCreationForm):
     first_name = forms.CharField(label="First name")

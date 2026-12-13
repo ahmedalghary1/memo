@@ -25,6 +25,7 @@ urlpatterns = [
     path("team/", views.team, name="team"),
     path("team/new/", views.team_member_form, name="team_member_create"),
     path("team/<int:pk>/edit/", views.team_member_form, name="team_member_edit"),
+    path("team/<int:pk>/phone/", views.team_member_phone, name="team_member_phone"),
     path("data/<str:section>/", views.data_section, name="data_section"),
     path("data/<str:section>/new/", views.section_form, name="section_create"),
     path("data/<str:section>/<int:pk>/edit/", views.section_form, name="section_edit"),
