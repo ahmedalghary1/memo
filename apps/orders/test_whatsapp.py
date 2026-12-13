@@ -121,7 +121,7 @@ class MetaOrderConfirmationTests(TestCase):
         self.assertIsNotNone(order.whatsapp_confirmation_sent_at)
 
 
-@override_settings(WHATSAPP_APP_SECRET="test-app-secret", WHATSAPP_PHONE_NUMBER_ID="1401557606367251")
+@override_settings(WHATSAPP_CUSTOMER_WEBHOOKS_ENABLED=True, WHATSAPP_APP_SECRET="test-app-secret", WHATSAPP_PHONE_NUMBER_ID="1401557606367251")
 class MetaButtonWebhookTests(TestCase):
     def setUp(self):
         self.order = Order.objects.create(
@@ -334,7 +334,7 @@ class EvolutionAPIClientTests(TestCase):
         mocked_post.assert_not_called()
 
 
-@override_settings(EVOLUTION_WEBHOOK_SECRET="test-webhook-secret")
+@override_settings(WHATSAPP_CUSTOMER_WEBHOOKS_ENABLED=True, EVOLUTION_WEBHOOK_SECRET="test-webhook-secret")
 class WhatsAppWebhookTests(TestCase):
     def setUp(self):
         self.url = reverse("whatsapp:webhook")

@@ -34,6 +34,27 @@
       <section class="dash-panel order-timeline"><header><h2>سجل الطلب</h2></header>{% for event in order.timeline.all %}<article><i></i><div><strong>{{ event.status_label }}</strong><p>{{ event.note|default:'تم تحديث الطلب' }}</p><small>{{ event.created_at|date:'d.m.Y — H:i' }}{% if event.created_by %} · {{ event.created_by.username }}{% endif %}</small></div></article>{% empty %}<p>لا توجد تحديثات مسجلة.</p>{% endfor %}</section>
     </div>
     <aside>
+      {% if admin_alerts %}
+        <section class="dash-panel">
+          <header><h2>إشعارات واتساب للإدارة</h2></header>
+          {% for alert in admin_alerts %}
+          <p>
+            <strong>{{ alert.recipient.username }}</strong> ·
+            {% if alert.sent_at %}
+              قبلت خدمة واتساب الإشعار في {{ alert.sent_at|date:'d.m.Y — H:i' }}.
+            {% elif alert.skipped_at %}
+              توقف الإرسال لهذا الحساب.
+            {% elif order.status == 'cancelled' or order.status == 'returned' %}
+              توقف الإرسال بسبب حالة الطلب.
+            {% elif alert.attempts %}
+              تعذر الإرسال. موعد إعادة المحاولة {{ alert.next_attempt_at|date:'d.m.Y — H:i' }}.
+            {% else %}
+              في انتظار الإرسال.
+            {% endif %}
+          </p>
+          {% endfor %}
+        </section>
+      {% endif %}
       <section class="dash-panel"><header><h2>العميل والتوصيل</h2></header><form class="compact-form" action="{% url 'dashboard:order_details_update' order.order_number %}" method="post">{% csrf_token %}{% for field in details_form %}<label><span>{{ field.label }}</span>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>{% endfor %}<button class="dash-btn" type="submit">حفظ بيانات العميل</button></form><hr><dl><div><dt>المجموع</dt><dd>{{ order.subtotal|floatformat:0 }} ج.م</dd></div><div><dt>الخصم</dt><dd>{{ order.discount_total|floatformat:0 }} ج.م</dd></div><div><dt>الشحن</dt><dd>{{ order.shipping_total|floatformat:0 }} ج.م</dd></div><div><dt>الإجمالي</dt><dd>{{ order.grand_total|floatformat:0 }} ج.م</dd></div></dl></section>
       <section class="dash-panel workflow-panel"><header><h2>تحديث الطلب</h2></header><form action="{% url 'dashboard:order_update' order.order_number %}" method="post">{% csrf_token %}{{ workflow_form.as_p }}<button class="dash-btn" type="submit">حفظ التحديث</button></form></section>
     </aside>

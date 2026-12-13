@@ -45,7 +45,15 @@ def checkout(request):
                 request.session.modified = True
                 messages.error(request, str(exc))
                 return redirect("cart:detail")
-        order = Order.objects.create(user=request.user if request.user.is_authenticated else None, status="pending_confirmation", subtotal=cart.subtotal, discount_total=cart.discount, shipping_total=shipping, grand_total=cart.total+shipping, coupon=coupon, customer_name=form.cleaned_data["name"], customer_phone=form.cleaned_data["phone"], customer_email=form.cleaned_data["email"], governorate=form.cleaned_data["governorate"], area=form.cleaned_data["area"], address_line=form.cleaned_data["address"], address_details=form.cleaned_data["details"], notes=form.cleaned_data["notes"], payment_method=form.cleaned_data["payment_method"])
+        data = form.cleaned_data
+        order = Order.objects.create(
+            user=request.user if request.user.is_authenticated else None, status="pending_confirmation",
+            subtotal=cart.subtotal, discount_total=cart.discount, shipping_total=shipping,
+            grand_total=cart.total + shipping, coupon=coupon, shipping_method=data["shipping_method"],
+            customer_name=data["name"], customer_phone=data["phone"], customer_email=data["email"],
+            governorate=data["governorate"], area=data["area"], address_line=data["address"],
+            address_details=data["details"], notes=data["notes"], payment_method=data["payment_method"],
+        )
         for item in items:
             variant = locked[item["variant"].pk]
             ProductVariant.objects.filter(pk=variant.pk).update(stock_quantity=F("stock_quantity") - item["quantity"])
@@ -55,7 +63,7 @@ def checkout(request):
         OrderEvent.objects.create(order=order, status="pending_confirmation", note="Order received and awaiting confirmation")
         if coupon:
             Coupon.objects.filter(pk=coupon.pk).update(uses=F("uses") + 1)
-        OrderNotification.objects.create(order=order)
+        OrderNotification.queue_for_admins(order)
         cart.clear(); request.session["last_order"] = order.order_number
         return redirect("checkout:success", order_number=order.order_number)
     return render(request, "checkout/checkout.html", {"form": form, "cart": cart, "shipping": shipping, "addresses": addresses})

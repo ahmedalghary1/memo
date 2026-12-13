@@ -15,11 +15,7 @@
         {% csrf_token %}
         {{ form.non_field_errors }}
         <h2>{% if request.LANGUAGE_CODE == 'ar' %}بيانات التواصل والتوصيل{% else %}Contact and delivery details{% endif %}</h2>
-        {% if meta_whatsapp %}
-          <p>{% if request.LANGUAGE_CODE == 'ar' %}راجع بيانات التواصل والتوصيل ثم احفظها. سيراجع فريق ميمو طلبك ويتواصل معك لتأكيده.{% else %}Review your contact and delivery details, then save. The MEMO team will review your order and contact you to confirm it.{% endif %}</p>
-        {% else %}
-          <p>{% if request.LANGUAGE_CODE == 'ar' %}راجع البيانات، واحفظ التعديلات، ثم ارجع إلى WhatsApp لتأكيد طلبك.{% else %}Review the details below, save your changes, then return to WhatsApp to confirm your order.{% endif %}</p>
-        {% endif %}
+        <p>{% if request.LANGUAGE_CODE == 'ar' %}راجع بيانات التواصل والتوصيل ثم احفظها. سيراجع فريق ميمو طلبك ويتواصل معك لتأكيده.{% else %}Review your contact and delivery details, then save. The MEMO team will review your order and contact you to confirm it.{% endif %}</p>
         <div class="form-grid">
           {% for field in form %}{% include 'components/form-field.html' %}{% endfor %}
         </div>
@@ -32,7 +28,6 @@
           <div><strong>{{ item.display_product_name }}</strong><span>{{ item.quantity }} × {{ item.unit_price|floatformat:0 }} {{ "EGP"|ui_text }}</span></div>
         {% endfor %}
         <p><span>{% if request.LANGUAGE_CODE == 'ar' %}الإجمالي{% else %}{{ "Total"|ui_text }}{% endif %}</span><strong>{{ order.grand_total|floatformat:0 }} {{ "EGP"|ui_text }}</strong></p>
-        {% if not meta_whatsapp %}<small>{% if request.LANGUAGE_CODE == 'ar' %}بعد الحفظ أرسل هذا عبر WhatsApp:{% else %}After saving, send this on WhatsApp:{% endif %}<br><b dir="ltr">1 {{ order.order_number }}</b></small>{% endif %}
       </aside>
     </div>
   {% else %}

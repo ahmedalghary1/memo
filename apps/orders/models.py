@@ -1,5 +1,6 @@
 import secrets
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import get_language
@@ -53,6 +54,7 @@ class Order(models.Model):
     fulfillment_status = models.CharField(max_length=30, default="unfulfilled")
     subtotal = models.DecimalField(max_digits=10, decimal_places=2); discount_total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     shipping_total = models.DecimalField(max_digits=10, decimal_places=2, default=0); grand_total = models.DecimalField(max_digits=10, decimal_places=2)
+    shipping_method = models.CharField(max_length=16, blank=True, choices=[("standard", "عادي"), ("express", "سريع")])
     coupon = models.ForeignKey(Coupon, null=True, blank=True, on_delete=models.SET_NULL)
     customer_name = models.CharField(max_length=120); customer_phone = models.CharField(max_length=30); customer_email = models.EmailField(blank=True)
     governorate = models.CharField(max_length=80); area = models.CharField(max_length=100); address_line = models.CharField(max_length=240)
@@ -139,9 +141,34 @@ class WhatsAppWebhookEvent(models.Model):
         return self.event_id
 
 
+class AdminWhatsApp(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="admin_whatsapp")
+    number = models.CharField(max_length=15, unique=True)
+
+    @classmethod
+    def eligible(cls):
+        # Match the dashboard permission, including group grants and superusers.
+        users = get_user_model().objects.with_perm("orders.manage_orders", is_active=True)
+        return cls.objects.filter(user__in=users).order_by("user_id")
+
+
 class OrderNotification(models.Model):
-    order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="notification")
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="notifications")
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    skipped_at = models.DateTimeField(null=True, blank=True)
+    # Rows from before per-user alerts have no recipient. Never replay them.
+    is_admin_alert = models.BooleanField(default=False)
     attempts = models.PositiveIntegerField(default=0)
     next_attempt_at = models.DateTimeField(default=timezone.now)
     sent_at = models.DateTimeField(null=True, blank=True)
     last_error = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["order", "recipient"], name="unique_order_admin_alert")]
+
+    @classmethod
+    def queue_for_admins(cls, order):
+        cls.objects.bulk_create([
+            cls(order=order, recipient_id=user_id, is_admin_alert=True)
+            for user_id in AdminWhatsApp.eligible().values_list("user_id", flat=True)
+        ])

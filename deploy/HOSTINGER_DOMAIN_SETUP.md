@@ -39,4 +39,4 @@ docker compose ps
 docker compose logs --tail=100 web nginx
 ```
 
-Verify `https://memo-eg.io/` and `https://www.memo-eg.io/`. The Meta webhook URL is `https://memo-eg.io/api/whatsapp/webhook/`.
+Verify `https://memo-eg.io/` and `https://www.memo-eg.io/`. WhatsApp admin alerts use the private Evolution service and need no public webhook.

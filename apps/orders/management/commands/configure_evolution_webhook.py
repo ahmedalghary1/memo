@@ -8,6 +8,8 @@ class Command(BaseCommand):
     help = "Configure the Evolution API instance webhook used for order confirmations."
 
     def handle(self, *args, **options):
+        if not settings.WHATSAPP_CUSTOMER_WEBHOOKS_ENABLED:
+            raise CommandError("Customer webhooks are disabled. Use admin_whatsapp --qr for admin alerts.")
         missing = [
             name
             for name in (

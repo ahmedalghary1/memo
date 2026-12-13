@@ -20,6 +20,8 @@ logger = logging.getLogger(__name__)
 
 @csrf_exempt
 def webhook(request):
+    if not settings.WHATSAPP_CUSTOMER_WEBHOOKS_ENABLED:
+        return HttpResponse(status=404)
     if request.method == "GET":
         mode = request.GET.get("hub.mode", "")
         supplied = request.GET.get("hub.verify_token", "")

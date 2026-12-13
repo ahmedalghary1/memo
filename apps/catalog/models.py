@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.urls import reverse
+from django.utils.http import urlencode
 from django.utils.translation import get_language
 
 
@@ -332,6 +333,13 @@ class ProductVariant(models.Model):
     low_stock_threshold = models.PositiveIntegerField(default=3)
     class Meta: constraints = [models.UniqueConstraint(fields=["product", "color", "size"], name="unique_product_color_size")]
     def __str__(self): return f"{self.product} / {self.option_label}"
+    def storefront_url(self):
+        if self.product.status != "active" or not self.product.category.is_active:
+            return ""
+        url = self.product.get_absolute_url()
+        if self.is_active and self.color_id:
+            url += f"?{urlencode({'color': self.color.slug})}"
+        return url
     @property
     def option_label(self):
         return " / ".join(option.localized_name for option in (self.color, self.size) if option) or ("بدون خيارات" if get_language() == "ar" else "No options")

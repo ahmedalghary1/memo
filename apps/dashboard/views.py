@@ -12,7 +12,6 @@ from django.db.models.functions import TruncDate
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.utils.http import urlencode
 from django.views.decorators.http import require_http_methods, require_POST
 from django.core.paginator import Paginator
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
@@ -390,15 +389,14 @@ def order_detail(request, order_number):
             product = variant.product
             if not image_url and (primary_image := product.primary_image):
                 image_url = primary_image.optimized_url
-            if product.status == "active" and product.category.is_active:
-                product_url = product.get_absolute_url()
-                if variant.is_active and variant.color_id:
-                    product_url += f"?{urlencode({'color': variant.color.slug})}"
+            product_url = variant.storefront_url()
         products.append({"item": item, "image_url": image_url, "product_url": product_url})
 
     return render(request, "dashboard/order-detail.html", {
         "order": order, "order_products": products, "workflow_form": OrderWorkflowForm(instance=order),
         "details_form": OrderDetailsForm(instance=order),
+        "admin_alerts": order.notifications.filter(is_admin_alert=True, recipient__isnull=False)
+            .select_related("recipient").order_by("recipient__username"),
     })
 
 
@@ -538,7 +536,7 @@ def section_form(request, section, pk=None):
 @superuser_required
 def team(request):
     query = request.GET.get("q", "").strip()
-    members = User.objects.order_by("username")
+    members = User.objects.select_related("admin_whatsapp").order_by("username")
     if query:
         members = members.filter(
             Q(username__icontains=query) | Q(first_name__icontains=query)

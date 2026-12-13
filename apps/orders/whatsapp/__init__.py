@@ -1,1 +1,1 @@
-"""Evolution API integration for order confirmation."""
+"""Evolution API admin alerts and legacy order confirmation helpers."""

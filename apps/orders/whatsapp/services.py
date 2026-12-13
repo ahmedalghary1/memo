@@ -1,6 +1,7 @@
 import hmac
 import json
 import logging
+import re
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
@@ -73,6 +74,19 @@ def normalize_phone_number(value: str) -> str:
     return digits
 
 
+def normalize_admin_number(value: str) -> str:
+    # Never strip arbitrary characters or concatenate a list of recipients.
+    number = latin_digits(value or "").strip()
+    if re.fullmatch(r"01[0125][0-9]{8}", number):
+        return "20" + number[1:]
+    number = number.removeprefix("+")
+    if not re.fullmatch(r"[1-9][0-9]{7,14}", number) or (
+        number.startswith("20") and not re.fullmatch(r"201[0125][0-9]{8}", number)
+    ):
+        raise ValueError("Enter one Egyptian or international mobile number.")
+    return number
+
+
 def make_order_reference(order: Order) -> str:
     return signing.dumps(order.order_number, salt=TOKEN_SALT, compress=True)
 
@@ -130,10 +144,10 @@ class EvolutionAPIClient:
                 body = response.read()
                 return json.loads(body.decode("utf-8")) if body else {}
         except HTTPError as exc:
-            logger.error("Evolution API error", extra={"status_code": exc.code, "endpoint": endpoint})
+            logger.error("Evolution API HTTP %s on %s", exc.code, endpoint)
             raise EvolutionAPIError(f"Evolution API returned HTTP {exc.code}.") from exc
         except (URLError, TimeoutError, json.JSONDecodeError) as exc:
-            logger.error("Evolution API error", extra={"endpoint": endpoint, "error_type": type(exc).__name__})
+            logger.error("Evolution API %s on %s", type(exc).__name__, endpoint)
             raise EvolutionAPIError("Evolution API request failed.") from exc
 
     def _post(self, endpoint: str, payload: dict, include_instance: bool = True) -> dict:
@@ -160,6 +174,21 @@ class EvolutionAPIClient:
     def send_text(self, phone_number: str, text: str) -> dict:
         recipient = phone_number if str(phone_number).endswith("@lid") else normalize_phone_number(phone_number)
         return self._post("message/sendText", {"number": recipient, "text": text})
+
+    def connection_state(self) -> str:
+        result = self._get("instance/connectionState")
+        return result.get("instance", result).get("state", "unknown")
+
+    def pairing_code(self) -> str:
+        result = self._get("instance/connect")
+        return (result.get("qrcode") or result).get("code", "")
+
+    def send_admin_text(self, contact, text: str) -> None:
+        result = self._post("message/sendText", {
+            "number": normalize_admin_number(contact.number), "text": text, "linkPreview": False,
+        })
+        if not evolution_message_id(result) or result.get("error") or result.get("status") in ("ERROR", "FAILED"):
+            raise EvolutionAPIError("Evolution did not accept the admin alert.")
 
     def send_buttons(self, phone_number: str, text: str, buttons: list[dict], title="", footer="") -> dict:
         return self._post(
@@ -310,22 +339,3 @@ class EvolutionAPIClient:
             "برجاء مراجعة بيانات الطلب ثم اختيار التأكيد أو الإلغاء.",
         ])
         return "\n".join(lines)
-
-
-def send_order_confirmation_safely(order_id: int) -> bool:
-    try:
-        order = Order.objects.prefetch_related("items").get(pk=order_id)
-        # Keep Evolution available for legacy inbound confirmation flows, but route
-        # new order confirmations through the explicitly selected outbound provider.
-        if settings.WHATSAPP_PROVIDER == "meta":
-            from .meta import MetaWhatsAppProvider
-            return MetaWhatsAppProvider().send_order_confirmation(order)
-        if settings.WHATSAPP_PROVIDER == "legacy":
-            return EvolutionAPIClient().send_order_confirmation(order)
-        logger.error("WhatsApp confirmation failed: unknown provider", extra={"order_id": order_id, "provider": settings.WHATSAPP_PROVIDER})
-        return False
-    except Order.DoesNotExist:
-        logger.error("WhatsApp confirmation failed: order missing", extra={"order_id": order_id})
-    except Exception:
-        logger.exception("WhatsApp confirmation failed", extra={"order_id": order_id})
-    return False

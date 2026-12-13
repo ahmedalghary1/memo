@@ -4,7 +4,7 @@ from django.contrib.auth.models import Permission, User
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.orders.models import Coupon, Order, OrderEvent, OrderItem
+from apps.orders.models import AdminWhatsApp, Coupon, Order, OrderEvent, OrderItem
 from apps.catalog.models import Category, Collection, Color, InventoryMovement, Product, ProductImage, ProductVariant, Size
 from apps.core.models import ContactMessage, InfoPageContent, StoreSettings
 from django.utils import timezone
@@ -606,8 +606,26 @@ class DashboardPermissionTests(TestCase):
             "email": "operator@example.com", "is_active": "on",
             "password1": "AnotherStrong123!", "password2": "AnotherStrong123!",
             "can_manage_dashboard": "on",
+            "whatsapp_number": "٠١٢١٢٣٤٥٦٧٨",
         })
         self.assertEqual(response.status_code, 302)
         operator = User.objects.get(username="operator")
         self.assertTrue(operator.check_password("AnotherStrong123!"))
         self.assertTrue(operator.has_perm("orders.manage_orders"))
+        self.assertEqual(operator.admin_whatsapp.number, "201212345678")
+        self.assertContains(self.client.get(reverse("dashboard:team")), "•••• 5678")
+        edit_url = reverse("dashboard:team_member_edit", args=[operator.pk])
+        self.assertContains(self.client.get(edit_url), "201212345678")
+        owner_url = reverse("dashboard:team_member_edit", args=[owner.pk])
+        duplicate = self.client.post(owner_url, {
+            "username": "owner", "is_active": "on", "whatsapp_number": "+201212345678",
+        })
+        self.assertContains(duplicate, "رقم واتساب مسجل لحساب آخر")
+        response = self.client.post(edit_url, {
+            "username": "operator", "is_active": "on", "can_manage_dashboard": "on",
+            "whatsapp_number": "",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(AdminWhatsApp.eligible().exists())
+        self.client.force_login(operator)
+        self.assertEqual(self.client.get(edit_url).status_code, 403)
