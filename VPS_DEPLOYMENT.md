@@ -111,6 +111,19 @@ docker compose exec web python manage.py shell -c "from apps.orders.whatsapp.ser
 
 ```bash
 docker compose --profile whatsapp up -d --no-deps --wait evolution
-docker compose up -d --build --no-deps --wait web notifications
+docker compose up -d --build --wait web nginx notifications
 docker compose exec web python manage.py admin_whatsapp --qr
 ```
+
+## استعادة المتجر عند ظهور 502 بعد تحديث التطبيق
+
+عند ظهور `connect() failed (111: Connection refused) while connecting to upstream` راجع اتصال Nginx بحاوية `web`. قد تحتفظ حاوية Nginx قديمة بعنوان سابق للتطبيق. تأكد من رفع ملف `nginx/default.conf` الحالي. إذا كان `docker compose up` يعمل في الواجهة، اتركه يعمل وافتح جلسة SSH ثانية. نفّذ من مجلد المشروع مع بقاء التطبيق وقاعدة البيانات قيد التشغيل.
+
+```bash
+docker compose exec -T web curl -sS -o /dev/null -w 'Django HTTP %{http_code}\n' -H 'Host: memo-eg.io' -H 'X-Forwarded-Proto: https' http://web:8000/
+docker compose up -d --no-deps --force-recreate nginx
+curl -sS -o /dev/null -w 'Nginx HTTP %{http_code}\n' -H 'Host: memo-eg.io' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/
+curl -sS -o /dev/null -w 'Public HTTP %{http_code}\n' https://memo-eg.io/
+```
+
+استبدل الدومين والمنفذ إذا تغيرا. المتوقع أن تُرجع الاختبارات الثلاثة `200`. إذا فشل الأول راجع `docker compose logs --tail=60 web`. إذا نجح الأول وفشل الثاني فراجع `docker compose logs --tail=20 nginx` ونتيجة `docker compose exec -T nginx nginx -T` محليًا. إذا فشل الاختبار العام فقط، افحص إعدادات الوكيل الرئيسي على الخادم.

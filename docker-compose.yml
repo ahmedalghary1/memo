@@ -20,7 +20,12 @@ services:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8000/"]
+      # Reach Gunicorn over the Compose network, without accepting an HTTPS redirect.
+      test:
+        - CMD-SHELL
+        - >-
+          curl -sS --max-time 4 -o /dev/null -w '%{http_code}'
+          -H 'X-Forwarded-Proto: https' http://web:8000/ | grep -qx 200
       interval: 30s
       timeout: 5s
       retries: 5
@@ -49,10 +54,12 @@ services:
     depends_on:
       web:
         condition: service_healthy
+        restart: true
     networks:
       - memo_net
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/healthz"]
+      # Test the proxy path to Django, not just nginx's static /healthz response.
+      test: ["CMD", "wget", "-O", "/dev/null", "-T", "4", "--header=X-Forwarded-Proto: https", "http://127.0.0.1/"]
       interval: 30s
       timeout: 5s
       retries: 3
