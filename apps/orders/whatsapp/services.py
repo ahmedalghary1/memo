@@ -136,7 +136,8 @@ class EvolutionAPIClient:
         request = Request(
             url,
             data=json.dumps(payload).encode("utf-8") if payload is not None else None,
-            headers={"Content-Type": "application/json", "apikey": self.api_key},
+            # Evolution v2.3.8 checks Origin even for server-to-server requests.
+            headers={"Content-Type": "application/json", "apikey": self.api_key, "Origin": "http://web:8000"},
             method=method,
         )
         try:

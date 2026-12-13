@@ -98,3 +98,19 @@ docker compose logs --tail=40 notifications
 - لتعديل الرقم أو إيقاف إشعارات عضو، غيّر خانة واتساب في حسابه أو امسحها واحفظ. يسري التغيير دون إعادة تشغيل. قبل كل محاولة يراجع العامل صلاحية الحساب وحالته ويستخدم رقمه الحالي.
 - تعرض صفحة الطلب حالة الإرسال لكل مستلم. إذا فشل الإرسال لعضو واحد، يُعاد إرسال إشعاره فقط دون تكرار الرسائل الناجحة.
 - احتفظ بنسخ احتياطية خاصة من `memo_postgres_data` و`memo_media_data` و`memo_evolution_postgres_data` و`memo_evolution_redis_data` و`memo_evolution_instances`. تجنّب `docker compose down -v` لأنه يحذف البيانات الدائمة.
+
+## عند ظهور Not allowed by CORS
+
+يفحص Evolution 2.3.8 ترويسة `Origin` حتى في طلبات السيرفر. يمكن أن يعيد `curl` العادي خطأ 500 رغم عمل الخدمة. اختبر من داخل حاوية الموقع دون طباعة المفتاح أو بيانات الجلسات.
+
+```bash
+docker compose exec web python manage.py shell -c "from apps.orders.whatsapp.services import EvolutionAPIClient; EvolutionAPIClient()._get('instance/fetchInstances', include_instance=False); print('Evolution API OK')"
+```
+
+تستخدم حاويتا الموقع والإشعارات العنوان `http://web:8000` في ترويسة `Origin`. يرسل فحص Docker العنوان `http://127.0.0.1:8080` مع مفتاح الخدمة. يجب أن تظل القيمتان في `CORS_ORIGIN`. لن يكفي أمر `restart` لتطبيق تعديلات ملف Compose أو بناء كود Python الجديد. بعد رفع `docker-compose.yml` و`apps/orders/whatsapp/services.py` في مساريهما وتشغيل قواعد البيانات وRedis، نفّذ الآتي.
+
+```bash
+docker compose --profile whatsapp up -d --no-deps --wait evolution
+docker compose up -d --build --no-deps --wait web notifications
+docker compose exec web python manage.py admin_whatsapp --qr
+```

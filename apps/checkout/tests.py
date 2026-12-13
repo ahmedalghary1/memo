@@ -126,6 +126,7 @@ class CheckoutTests(TestCase):
         request = http.call_args.args[0]
         self.assertEqual(request.full_url, "http://evolution:8080/message/sendText/memo-store")
         self.assertEqual(request.get_header("Apikey"), "test-key")
+        self.assertEqual(request.get_header("Origin"), "http://web:8000")
         payload = json.loads(request.data)
         self.assertEqual(payload["number"], "201112345678")
         self.assertFalse(payload["linkPreview"])

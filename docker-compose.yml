@@ -145,7 +145,7 @@ services:
       SERVER_PORT: 8080
       SERVER_URL: http://evolution:8080
       SERVER_DISABLE_MANAGER: "false"
-      CORS_ORIGIN: "http://127.0.0.1:18080,http://127.0.0.1:8080"
+      CORS_ORIGIN: "http://web:8000,http://127.0.0.1:18080,http://127.0.0.1:8080"
       CORS_METHODS: POST,GET,PUT,DELETE
       CORS_CREDENTIALS: "true"
       DATABASE_PROVIDER: postgresql
@@ -186,7 +186,23 @@ services:
     networks:
       - memo_net
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8080').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          const origin = 'http://127.0.0.1:8080';
+          fetch(origin + '/instance/fetchInstances', {
+            headers: { Origin: origin, apikey: process.env.AUTHENTICATION_API_KEY },
+            redirect: 'error',
+            signal: AbortSignal.timeout(4000)
+          }).then(response => {
+            if (!response.ok) throw new Error('Evolution HTTP ' + response.status);
+            process.exit(0);
+          }).catch(error => {
+            console.error(error.message);
+            process.exit(1);
+          });
       interval: 15s
       timeout: 5s
       retries: 20

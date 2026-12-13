@@ -119,6 +119,15 @@ class AdminWhatsAppTests(TestCase):
             self.assertEqual(result.status_code, 404)
         self.assertFalse(WhatsAppWebhookEvent.objects.exists())
 
+    @patch("apps.orders.whatsapp.services.urlopen")
+    def test_fetch_instances_includes_allowed_origin(self, http):
+        http.return_value.__enter__.return_value.read.return_value = b'[{"name":"memo-store"}]'
+        self.assertFalse(EvolutionAPIClient().ensure_instance())
+        request = http.call_args.args[0]
+        self.assertEqual(request.full_url, "http://evolution:8080/instance/fetchInstances")
+        self.assertEqual(request.get_header("Origin"), "http://web:8000")
+        self.assertEqual(request.get_header("Apikey"), "test-key")
+
     @patch.object(EvolutionAPIClient, "_request")
     def test_pairing_uses_baileys_without_webhook(self, request):
         request.side_effect = [[], {}, {"instance": {"state": "connecting"}}, {"code": "private-code"}]
