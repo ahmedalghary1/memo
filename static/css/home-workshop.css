@@ -5,7 +5,7 @@
 
 .home-workshop__panel {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: 18px;
@@ -15,7 +15,7 @@
 .home-workshop__copy {
   align-content: center;
   min-width: 0;
-  padding: clamp(1.5rem, 4.8vw, 4.5rem);
+  padding: clamp(1.5rem, 3vw, 3rem);
   background: var(--color-surface);
   color: var(--color-text-primary);
   text-align: start;
@@ -145,15 +145,30 @@
 
 .home-workshop__media {
   display: grid;
-  align-content: center;
-  justify-items: center;
+  grid-template-columns: repeat(2, minmax(0, 19rem));
+  place-content: center;
+  align-items: center;
+  gap: clamp(1rem, 1.6vw, 1.5rem);
   min-width: 0;
-  padding: clamp(1.25rem, 4vw, 3rem);
+  padding: clamp(1rem, 2vw, 2rem);
   background: radial-gradient(ellipse at 50% 40%, #353024, var(--color-secondary) 75%);
 }
 
+.home-workshop__clip {
+  margin: 0;
+  min-width: 0;
+}
+
+.home-workshop__clip figcaption {
+  margin-top: 1rem;
+  color: var(--workshop-gold);
+  font-weight: 600;
+  text-align: center;
+}
+
 .home-workshop__video {
-  width: min(100%, 19rem);
+  display: block;
+  width: 100%;
   height: auto;
   aspect-ratio: 9 / 16;
   object-fit: contain;
@@ -163,18 +178,30 @@
   box-shadow: 0 18px 40px #0008;
 }
 
+.home-workshop__video--square {
+  aspect-ratio: 1;
+}
+
 .home-workshop__error {
   margin: .75rem 0 0;
   color: var(--color-border);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 980px) {
   .home-workshop__panel {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .home-workshop__copy {
     padding-inline: clamp(1rem, 5vw, 1.5rem);
+  }
+}
+
+@media (max-width: 560px) {
+  .home-workshop__media {
+    grid-template-columns: minmax(0, 19rem);
+    gap: 1.5rem;
+    padding-block: 1.5rem;
   }
 }
 

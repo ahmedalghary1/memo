@@ -1,8 +1,7 @@
 const copy = document.querySelector('.home-workshop__copy');
 const showText = copy.querySelector('.home-workshop__show-text');
 const title = copy.querySelector('#home-workshop-title');
-const video = document.querySelector('.home-workshop__video');
-const error = document.querySelector('.home-workshop__error');
+const videos = document.querySelectorAll('.home-workshop__video');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function typeWorkshopCopy() {
@@ -106,12 +105,17 @@ function typeWorkshopCopy() {
   }
 }
 
-function showVideoError() {
-  error.hidden = false;
+for (const video of videos) {
+  const error = video.parentElement.querySelector('.home-workshop__error');
+  const showVideoError = () => { error.hidden = false; };
+  video.addEventListener('error', showVideoError);
+  if (video.error) showVideoError();
+  video.addEventListener('play', () => {
+    for (const other of videos) {
+      if (other !== video) other.pause();
+    }
+  });
 }
-
-video.addEventListener('error', showVideoError);
-if (video.error) showVideoError();
 
 if ('IntersectionObserver' in window) {
   const visibilityThreshold = 0.15;
@@ -130,11 +134,13 @@ if ('IntersectionObserver' in window) {
         continue;
       }
 
+      const video = entry.target;
       video.classList.toggle('is-in-view', visible);
-      if (!visible || videoSeen) continue;
+      if (!visible || video !== videos[0] || videoSeen) continue;
       videoSeen = true;
 
-      if (!reducedMotion.matches && !video.error && video.paused && video.currentTime === 0) {
+      if (!reducedMotion.matches && !video.error && video.paused && video.currentTime === 0 &&
+          Array.from(videos).every(clip => clip.paused)) {
         video.play().catch(() => {
           // Native controls remain available if autoplay is blocked.
         });
@@ -143,5 +149,5 @@ if ('IntersectionObserver' in window) {
   }, { threshold: visibilityThreshold });
 
   observer.observe(copy);
-  observer.observe(video);
+  videos.forEach(video => observer.observe(video));
 }

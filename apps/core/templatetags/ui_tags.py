@@ -128,6 +128,7 @@ ARABIC = {
     "Explore the pieces": "تسوّق قطع ميمو",
     "Show text": "عرض النص",
     "Watch the factory video": "شاهد فيديو المصنع",
+    "Denim stitching up close": "خياطة الجينز عن قرب",
     "The factory video couldn't load.": "تعذّر تحميل فيديو المصنع.",
     "Shop now": "تسوق الآن", "Delivery across Egypt": "توصيل إلى جميع أنحاء مصر",
     "Standard and express options": "شحن عادي وسريع", "Selected fabrics": "خامات مختارة",
