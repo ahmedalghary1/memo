@@ -110,16 +110,11 @@ for (const video of videos) {
   const showVideoError = () => { error.hidden = false; };
   video.addEventListener('error', showVideoError);
   if (video.error) showVideoError();
-  video.addEventListener('play', () => {
-    for (const other of videos) {
-      if (other !== video) other.pause();
-    }
-  });
 }
 
 if ('IntersectionObserver' in window) {
   const visibilityThreshold = 0.15;
-  let videoSeen = false;
+  let autoplayAttempted = false;
 
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -134,13 +129,13 @@ if ('IntersectionObserver' in window) {
         continue;
       }
 
-      const video = entry.target;
-      video.classList.toggle('is-in-view', visible);
-      if (!visible || video !== videos[0] || videoSeen) continue;
-      videoSeen = true;
+      entry.target.classList.toggle('is-in-view', visible);
+      if (!visible || autoplayAttempted) continue;
+      autoplayAttempted = true;
+      if (reducedMotion.matches) continue;
 
-      if (!reducedMotion.matches && !video.error && video.paused && video.currentTime === 0 &&
-          Array.from(videos).every(clip => clip.paused)) {
+      for (const video of videos) {
+        if (video.error || !video.paused || video.currentTime !== 0) continue;
         video.play().catch(() => {
           // Native controls remain available if autoplay is blocked.
         });
