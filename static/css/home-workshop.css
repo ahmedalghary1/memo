@@ -145,10 +145,9 @@
 
 .home-workshop__media {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 19rem));
+  grid-template-columns: minmax(0, 19rem);
   place-content: center;
   align-items: center;
-  gap: clamp(1rem, 1.6vw, 1.5rem);
   min-width: 0;
   padding: clamp(1rem, 2vw, 2rem);
   background: radial-gradient(ellipse at 50% 40%, #353024, var(--color-secondary) 75%);
@@ -157,13 +156,6 @@
 .home-workshop__clip {
   margin: 0;
   min-width: 0;
-}
-
-.home-workshop__clip figcaption {
-  margin-top: 1rem;
-  color: var(--workshop-gold);
-  font-weight: 600;
-  text-align: center;
 }
 
 .home-workshop__video {
@@ -176,10 +168,6 @@
   border: 1px solid color-mix(in srgb, var(--workshop-gold) 50%, transparent);
   border-radius: 12px;
   box-shadow: 0 18px 40px #0008;
-}
-
-.home-workshop__video--square {
-  aspect-ratio: 1;
 }
 
 .home-workshop__error {
@@ -199,8 +187,6 @@
 
 @media (max-width: 560px) {
   .home-workshop__media {
-    grid-template-columns: minmax(0, 19rem);
-    gap: 1.5rem;
     padding-block: 1.5rem;
   }
 }
